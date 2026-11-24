@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerInventory : MonoBehaviour
 {
@@ -9,16 +10,45 @@ public class PlayerInventory : MonoBehaviour
     //[SerializeField] private int currentGoldCollected;
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // NOTE: Eventually this will need to be changed to a saved value.
-        goldCollected = 0;
+
+    }
+
+    void Update()
+    {
+
+        if(goldCollected < 0)
+        {
+            goldCollected = 0;
+        }
+
     }
 
 
     public void IncreaseTotalGold()
     {
         goldCollected += Random.Range(5, 101);
+        SaveSystem.Save("stats");
     }
+
+    // public void Save(ref PlayerInventoryData data)
+    // {
+    //     data.goldCollected = goldCollected;
+    // }
+
+    // public void Load(PlayerInventoryData data)
+    // {
+    //     goldCollected = data.goldCollected;
+
+    // }
+
+
 }
+
+[System.Serializable]
+public struct PlayerInventoryData
+{
+    public int goldCollected;
+}
+

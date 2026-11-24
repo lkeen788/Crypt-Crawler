@@ -3,6 +3,12 @@ using UnityEngine.InputSystem;
 
 public class ControllerDetector : MonoBehaviour
 {
+    void Awake()
+    {
+        //singleton notation
+        DontDestroyOnLoad(this);
+    }
+
     void OnEnable()
     {
         InputSystem.onDeviceChange += OnDeviceChange;
