@@ -1,5 +1,6 @@
 using System.Linq;
 using DungeonGeneration;
+using SmallHedge.SoundManager;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,29 +27,10 @@ public class LevelSpawnHandler : MonoBehaviour
         //guiTest = FindAnyObjectByType<GUITest>().GetComponent<GUITest>();
         spawnPoint = instantiateSpawnPoint.spawnObject;
 
-        // Vector3 spawnPos = new Vector3(spawnPoint.transform.position.x, spawnPoint.transform.position.y + 1, spawnPoint.transform.position.z);
-
-        // //create the Player
-        // if (!GameObject.Find("SpawnPoint(Clone)"))
-        // {
-        //     Instantiate(player, spawnPos, quaternion.Euler(0,0,0));
-        // }
-
-        // spawnPoint = gameObject;
-
-        // //player = GameObject.FindGameObjectWithTag("Player");
-
-        // //NOTE: characterController wants to force player position at start
-        // if(player != null)
-        // {
-        //     player.GetComponent<CharacterController>().enabled = false;
-        //     player.transform.position = spawnPoint.transform.position;
-        //     player.GetComponent<CharacterController>().enabled = true;
-        // }
-
-        if(SceneManager.GetActiveScene().name == "BaseCamp")
+        if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation")
         {
             SpawnPlayer();
+            //SaveSystem.Load();
         }
 
     }
@@ -67,16 +49,17 @@ public class LevelSpawnHandler : MonoBehaviour
 
         spawnPoint = gameObject;
 
-        //player = GameObject.FindGameObjectWithTag("Player");
+        player = GameObject.FindGameObjectWithTag("Player");
 
         //NOTE: characterController wants to force player position at start
         if(player != null)
         {
             player.GetComponent<CharacterController>().enabled = false;
-            player.transform.position = spawnPoint.transform.position;
+            player.transform.position = new Vector3(0,1.5F,0);
             player.GetComponent<CharacterController>().enabled = true;
 
             playerStats.SetValuesOnSpawn();
+
         }
 
     }

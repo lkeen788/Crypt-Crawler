@@ -6,6 +6,8 @@ public class LootableObject : InteractableObject
 {
     private PlayerInventory playerInventory;
 
+    private PlayerStats playerStats;
+
     protected override void Start()
     {
         base.Start();
@@ -15,9 +17,11 @@ public class LootableObject : InteractableObject
     public override void Interact()
     {
         playerInventory = FindAnyObjectByType<PlayerInventory>().GetComponent<PlayerInventory>();
+        playerStats = FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>();
         base.Interact();
 
-        playerInventory.IncreaseTotalGold();
+        //playerInventory.IncreaseTotalGold();
+        playerStats.IncreaseTotalGold();
     }
 
 

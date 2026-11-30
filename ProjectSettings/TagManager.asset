@@ -10,6 +10,7 @@ TagManager:
   - PlayerSpawn
   - DeadEnd
   - Entrance
+  - PlayerCanvas
   layers:
   - Default
   - TransparentFX

@@ -1,44 +1,61 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using SmallHedge.SoundManager;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+
 
 public class PlayerAttackController : MonoBehaviour
 {
     // Player Reference
     PlayerController playerController;
+    PlayerStats playerStats;
+    public event Action<float, float> OnStaminaChanged;
+    public event Action<float> OnAttackDamageChanged;
+
+    
 
     //  ---------------  //
     //  Attack Behavior  //
     //  ---------------  //
     [Header("Attack Behavior")]
-    [SerializeField] private float attackDistance;
-    [SerializeField] private float attackDelay = 0.4f;
-    [SerializeField] public float attackSpeed;
-    [SerializeField] public float attackDamage;
-    [SerializeField] private LayerMask attackLayer;
-    [SerializeField] public bool isAttacking;
-    [SerializeField] private bool readyToAttack;
-    [SerializeField] private int attackCount;
+    [SerializeField] private float _attackDistance;
+    [SerializeField] private float _attackDelay = 0.4f;
+    public float attackSpeed;
+    public float attackDamage;
+    [SerializeField] private LayerMask _attackLayer;
+    public bool isAttacking;
+    [SerializeField] private bool _readyToAttack;
+    [SerializeField] private int _attackCount;
+    public GameObject lastAttackedEnemy;
 
-    [SerializeField] public GameObject lastAttackedEnemy;
+    //weapon reference
+    public GameObject weaponHolder;
+    public List<Weapon> weapons = new List<Weapon>();
+    [SerializeField] private Weapon currentWeapon;
 
     [Header("Blocking Behavior")]
-    [SerializeField] private MeshRenderer shieldMeshRenderer;
-    [SerializeField] public bool isBlocking;
-    [SerializeField] public bool isBlockBroken;
-    [SerializeField] private float blockSpeedReduction = 0.75f;
+    [SerializeField] private MeshRenderer _shieldMeshRenderer;
+    public bool isBlocking;
+    public bool isBlockBroken;
+    [SerializeField] private float _blockSpeedReduction = 0.75f;
 
     [Header("Stamina Behavior")]
-    [SerializeField] public float baseStamina = 100;
-    [SerializeField] public float currentStamina; 
-    [SerializeField] private float staminaRegenRate = 0.05f;
-    [SerializeField] private float staminaRegenDelay = 0.2f;
+    public float baseStamina = 100;
+    public float currentStamina; 
+    [SerializeField] private float _staminaRegenRate = 0.05f;
+    [SerializeField] private float _staminaRegenDelay = 0.2f;
 
     [Header("FX Items")]
-    [SerializeField] private GameObject hitEffect;
-    [SerializeField] private AudioClip swordSwing;
-    [SerializeField] private AudioClip hitSound;
-    [SerializeField] private GameObject reticle;
+    [SerializeField] private GameObject _hitEffect;
+    [SerializeField] private AudioClip _swordSwing;
+    [SerializeField] private AudioClip _hitSound;
+    [SerializeField] private Image _reticle;
+
+    private AudioSource _soundManagerSource;
+    private AudioSource _playerAudioSource;
 
     //  ---------- //
     //  Animations //
@@ -47,25 +64,44 @@ public class PlayerAttackController : MonoBehaviour
     public const string ATTACK2 = "Attack 2";
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    void Awake()
+    {
+        playerStats = GetComponent<PlayerStats>();
+
+        foreach (Weapon weapon in weaponHolder.GetComponentsInChildren<Weapon>(true))
+        {
+            weapons.Add(weapon);
+        }
+    }
+
     void Start()
     {
         playerController = GetComponent<PlayerController>();
 
         // Attacking Setup
+        attackDamage = playerStats.AttackCurrent;
         isAttacking = false;
-        readyToAttack = true;
+        _readyToAttack = true;
 
         //Stamina
-        //baseStamina = 100;
+        baseStamina = playerStats.MaxStamina;
         currentStamina = baseStamina;
 
         //Blocking Setup
         isBlocking = false;
-        //shieldMeshRenderer = GameObject.Find("Player Shield").GetComponent<MeshRenderer>();
-        shieldMeshRenderer.enabled = false;
+        _shieldMeshRenderer = GameObject.Find("Player Shield").GetComponentInChildren<MeshRenderer>();
+        _shieldMeshRenderer.enabled = false;
 
-        reticle.GetComponent<Image>().color = Color.green;
+        //SFX setup
+        _soundManagerSource = FindAnyObjectByType<SoundManager>().GetComponent<AudioSource>();
+        _playerAudioSource = GetComponent<AudioSource>();
 
+        _reticle = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentInChildren<Image>();
+        _reticle.color = Color.green;
+
+        OnStaminaChanged?.Invoke(currentStamina, playerStats.MaxStamina);
+        OnAttackDamageChanged?.Invoke(attackDamage);
     }
 
     // Update is called once per frame
@@ -74,7 +110,9 @@ public class PlayerAttackController : MonoBehaviour
         //Repeat Inputs
         if (playerController.input.Attack.IsPressed())
         {
-            LightAttack();
+            //LightAttack();
+            PerformAttack();
+
         }
 
         // Blocking
@@ -87,7 +125,7 @@ public class PlayerAttackController : MonoBehaviour
         else
         {
             isBlocking = false;
-            shieldMeshRenderer.enabled = false;
+            _shieldMeshRenderer.enabled = false;
             playerController.currentMovementSpeed = playerController.baseMovementSpeed;
         }
 
@@ -105,16 +143,51 @@ public class PlayerAttackController : MonoBehaviour
             StartCoroutine(regenStamina());
         }
 
-        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, attackDistance, attackLayer))
+        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, _attackDistance, _attackLayer))
         {
             //Debug.DrawLine(transform.position, hit.point, Color.green);
-            reticle.GetComponent<Image>().color = Color.red;
+            _reticle.GetComponent<Image>().color = Color.red;
         }
         else
         {
             //Debug.DrawLine(transform.position, transform.forward * 10f, Color.red);
-            reticle.GetComponent<Image>().color = Color.green;
+            _reticle.GetComponent<Image>().color = Color.green;
         }
+    }
+
+    public void PerformAttack()
+    {
+        currentWeapon.GetComponent<Weapon>().MainAttack();
+    }
+
+    public void OnWEaponSwitched(int weaponId)
+    {
+        currentWeapon.gameObject.SetActive(false);
+        currentWeapon = weapons[weaponId];
+        currentWeapon.gameObject.SetActive(true);
+    }
+
+    private void OnEnable()
+    {
+        playerStats.OnStaminaChanged += UpdateStamina;
+        playerStats.OnAttackDamageChanged += UpdateAttack;
+    }
+
+    private void OnDisable()
+    {
+        playerStats.OnStaminaChanged -= UpdateStamina;
+        playerStats.OnAttackDamageChanged -= UpdateAttack;
+    }
+
+    private void UpdateStamina(float current,float max)
+    {
+        baseStamina = max;
+        currentStamina = current;
+        OnStaminaChanged?.Invoke(baseStamina,baseStamina);
+    }
+    private void UpdateAttack(float current)
+    {
+        attackDamage = current;
     }
 
     public void LightAttack()
@@ -122,28 +195,33 @@ public class PlayerAttackController : MonoBehaviour
         //Dev Note: There is something off about the attack
         // I swing and move back then the hit does not register. 
 
-        if(!readyToAttack || isAttacking) return;
+        if(!_readyToAttack || isAttacking) return;
 
-        readyToAttack = false;
+        _readyToAttack = false;
         isAttacking = true;
 
         Invoke(nameof(ResetAttack), attackSpeed);
-        Invoke(nameof(AttackRaycast), attackDelay);
+        Invoke(nameof(AttackRaycast), _attackDelay);
 
         //break up the repetative sound by pitching the sound up and down
-        playerController.audioSource.pitch = UnityEngine.Random.Range(0.9f, 1.1f);
-        playerController.audioSource.PlayOneShot(swordSwing);
+        //playerController.audioSource.pitch = UnityEngine.Random.Range(0.9f, 1.1f);
+        //playerController.audioSource.PlayOneShot(_swordSwing);
+
+
+        //Using SoundManager
+        float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
+        SoundManager.PlaySound(SoundType.ATTACKSWING, _playerAudioSource, 0.5f, rndPitch, false);
 
         // vary the attack animations kinda like a combo system
-        if(attackCount == 0)
+        if(_attackCount == 0)
         {
             playerController.ChangeAnimationState(ATTACK1);
-            attackCount++;
+            _attackCount++;
         }
         else
         {
             playerController.ChangeAnimationState(ATTACK2);
-            attackCount = 0;
+            _attackCount = 0;
         }
     }
 
@@ -151,7 +229,7 @@ public class PlayerAttackController : MonoBehaviour
     {
        
         Gizmos.color = Color.blue;
-        Gizmos.DrawWireSphere(transform.position, attackDistance);
+        Gizmos.DrawWireSphere(transform.position, _attackDistance);
 
     }
 
@@ -173,19 +251,21 @@ public class PlayerAttackController : MonoBehaviour
         isBlocking = true;
 
         //testing outcome for shield
-        shieldMeshRenderer.enabled = true;
+        _shieldMeshRenderer.enabled = true;
 
 
         //save current movement, slow the player movement by .75
         
-        playerController.currentMovementSpeed *= blockSpeedReduction;
+        playerController.currentMovementSpeed *= _blockSpeedReduction;
     }
 
     public void decreaseStamina(float amount)
     {
         if (isBlocking)
         {
-            currentStamina -= amount;
+            currentStamina = Mathf.Clamp(currentStamina - amount, 0, playerStats.MaxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, playerStats.MaxStamina);
+            //currentStamina -= amount;
         }
     }
 
@@ -195,23 +275,24 @@ public class PlayerAttackController : MonoBehaviour
 
 
         //wait delay amount
-        yield return new WaitForSeconds(staminaRegenDelay);
+        yield return new WaitForSeconds(_staminaRegenDelay);
 
         //reset and end coroutine
         // Stamina
         
-        currentStamina += baseStamina * staminaRegenRate * Time.deltaTime;
+        currentStamina += baseStamina * _staminaRegenRate * Time.deltaTime;
         //Debug.Log("Health now at: " + currentHealth);
 
         //keep health form going above max and below 0f
         currentStamina = Mathf.Clamp(currentStamina, 0f, baseStamina);
+        OnStaminaChanged?.Invoke(currentStamina, playerStats.MaxStamina);
         
     }
 
     void AttackRaycast()
     {
         // reference the player controller fo rthe cam
-        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, attackDistance, attackLayer))
+        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, _attackDistance, _attackLayer))
         {
             HitTarget(hit.point);
             if (hit.collider.CompareTag("Enemy"))
@@ -219,31 +300,40 @@ public class PlayerAttackController : MonoBehaviour
                 //add the buff and debuff 
                 hit.collider.gameObject.GetComponent<Health>().Damage(attackDamage);
 
-                lastAttackedEnemy = hit.collider.gameObject;
+                //lastAttackedEnemy = hit.collider.gameObject;
             }
             else
             {
-                lastAttackedEnemy = null;
+                //lastAttackedEnemy = null;
             }
         }
         else
         {
             
-            lastAttackedEnemy = null;
+            //lastAttackedEnemy = null;
         }
     }
 
     void ResetAttack()
     {
         isAttacking = false;
-        readyToAttack  = true;
+        _readyToAttack  = true;
     }
 
     void HitTarget(Vector3 pos)
     {
+        //this is for when the enemy is actually hit, may need to move this to the enemy in order to play the sound from the enemy hit
+
+
+
         //refrence player controller for the audio source
-        playerController.audioSource.pitch = 1;
-        playerController.audioSource.PlayOneShot(hitSound);
+        //playerController.audioSource.pitch = 1;
+        //playerController.audioSource.PlayOneShot(_hitSound);
+
+        //using SoundManager
+        float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
+        SoundManager.PlaySound(SoundType.ATTACKHIT, _playerAudioSource, 0.5f, rndPitch, false);
+
 
         //GameObject hitObject = Instantiate(hitEffect, pos, Quaternion.identity);
         //Destroy(hitObject, 20);

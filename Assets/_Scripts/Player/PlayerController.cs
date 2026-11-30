@@ -185,7 +185,7 @@ public class PlayerController : MonoBehaviour
     void AssignInputs()
     {
         input.Jump.performed += ctx => Jump();
-        input.Attack.started += ctx => attackController.LightAttack();
+        input.Attack.started += ctx => attackController.PerformAttack();
         input.Block.started += ctx => attackController.Blocking();    
     }
 
@@ -215,6 +215,7 @@ public class PlayerController : MonoBehaviour
 
     public void ChangeAnimationState(string newState)
     {
+        Debug.Log("New animation state: " + newState);
         //Stop the same animation from interupting with self
         if(currentAnimationState == newState) return;
 

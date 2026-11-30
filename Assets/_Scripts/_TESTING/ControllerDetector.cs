@@ -3,10 +3,20 @@ using UnityEngine.InputSystem;
 
 public class ControllerDetector : MonoBehaviour
 {
+    public static ControllerDetector Instance {get; private set;}
+
     void Awake()
     {
-        //singleton notation
-        DontDestroyOnLoad(this);
+        //Singleton
+        if(Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        DontDestroyOnLoad(gameObject);
     }
 
     void OnEnable()

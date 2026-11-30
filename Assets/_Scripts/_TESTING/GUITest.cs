@@ -7,105 +7,70 @@ using UnityEditor.Build.Content;
 
 public class GUITest : MonoBehaviour
 {
-    // Player Testing
-    GameObject player;
-    [SerializeField] private PlayerController playerController;
+    [SerializeField] private PlayerStats playerStats;
+    [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private PlayerAttackController playerAttackController;
-    [SerializeField] private Health playerHealthScript;
-    [SerializeField] float playerCurrentHealth;
-    [SerializeField] float playerStamina;
-    [SerializeField] PlayerStats playerStats;
-    [SerializeField] PlayerInventory playerInventory;
-    [SerializeField] int playerGold;
+    [SerializeField] private PlayerInventory playerInventory;
 
-
-    // Enemy Testing
-    [SerializeField] GameObject currentEnemyObj;
-    [SerializeField] Health enemyHealthScript;
-    [SerializeField] float currentEnemyHealth;
 
     [Header("UI Reference")]
-    public TextMeshProUGUI hudText;
+    public TextMeshProUGUI healthText;
+    public TextMeshProUGUI staminaText;
+    public TextMeshProUGUI attackDamageText;
+    public TextMeshProUGUI goldText;
+
 
     //Level Testing
     [SerializeField] SceneTransitioner sceneTransitioner;
 
-    void Start()
+    void Awake()
     {
-        player = GameObject.FindGameObjectWithTag("Player");
-        playerHealthScript = player.GetComponent<Health>();
-        playerController = player.GetComponent<PlayerController>();
-        playerInventory = FindAnyObjectByType<PlayerInventory>().GetComponent<PlayerInventory>();
-        playerAttackController = player.GetComponent<PlayerAttackController>();
-        sceneTransitioner = FindAnyObjectByType<SceneTransitioner>().GetComponent<SceneTransitioner>();
+        healthText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[0];
+        staminaText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[1];
+        attackDamageText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[3];
+        goldText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[2];
+        
+        // playerStats = GetComponent<PlayerStats>();
+        // playerHealth = GetComponent<PlayerHealth>();
+        // playerAttackController = GetComponent<PlayerAttackController>();
+        // playerInventory = GetComponent<PlayerInventory>();
+    }
+
+    private void OnEnable()
+    {
+        playerHealth.OnPlayerHealthChanged += UpdateHealthUI;
+        playerAttackController.OnStaminaChanged += UpdateStaminaUI;
+        playerStats.OnAttackDamageChanged += UpdateAttackUI;
+        playerStats.OnGoldChanged += UpdateGoldhUI;
+    }
+
+    private void OnDisable()
+    {
+        playerHealth.OnPlayerHealthChanged -= UpdateHealthUI;
+        playerAttackController.OnStaminaChanged -= UpdateStaminaUI;
+        playerStats.OnAttackDamageChanged -= UpdateAttackUI;
+        playerStats.OnGoldChanged -= UpdateGoldhUI;
+    }
+
+    private void UpdateHealthUI(float current, float max)
+    {
+        healthText.text = $"HP: {Mathf.CeilToInt(current)} / {max}";
+    }
+
+    private void UpdateStaminaUI(float current, float max)
+    {
+        staminaText.text = $"Stamina: {Mathf.CeilToInt(current)} / {max}";
     }
 
 
-    void Update()
+
+    private void UpdateGoldhUI(int newGold)
     {
-        playerCurrentHealth = playerHealthScript.currentHealth;
-        playerStamina = playerAttackController.currentStamina;
-
-        playerGold = playerInventory.goldCollected;
-
-        currentEnemyObj = playerAttackController.lastAttackedEnemy;
-
-        
-
-        if(currentEnemyObj != null)
-        {
-            enemyHealthScript = currentEnemyObj.GetComponent<Health>();
-            currentEnemyHealth = enemyHealthScript.currentHealth;
-        }
-        else
-        {
-            
-            enemyHealthScript = null;
-            currentEnemyObj = null;
-            currentEnemyHealth = 0;
-        }
-
-
-         UpdateHUDDisplay();
-        
+        goldText.text = $"Gold: {newGold}";
+    }
+     private void UpdateAttackUI(float newAttack)
+    {
+        attackDamageText.text = $"Attack Damage: {newAttack}";
     }
 
-
-    // void OnGUI()
-    // {
-    //     int playerHealthInt = (int)playerCurrentHealth;
-    //     string playerHealthStr = playerHealthInt.ToString();
-    //     GUI.Box 
-    //     (
-    //         new Rect (10,10,150,250), 
-    //         "Player Health:\n" + playerHealthStr + 
-    //         "\n\n" + 
-    //         "Current Enemy Health: \n" + currentEnemyHealth + 
-    //         "\n\n" + 
-    //         "Player Stamina: \n" + playerStamina + 
-    //         "\n\n" + 
-    //         //"Blocking State: \n" + playerController.isBlocking + 
-    //         //"\n\n" +
-    //         //"Defense Broke State: \n" + playerController.isBlockBroken + 
-    //         //"\n\n" +
-    //         "Gold: \n" + playerGold
-    //     );
-        
-    // }
-
-    // rewritten with help of ai search on google
-    void UpdateHUDDisplay()
-    {
-        if (hudText == null) return;
-
-        int playerHealthInt = (int)playerCurrentHealth;
-        string playerHealthStr = playerHealthInt.ToString();
-
-        // Using string interpolation for cleaner formatting
-        hudText.text = $"Player Health:\n{playerHealthStr}\n\n" +
-                       $"Current Enemy Health:\n{currentEnemyHealth}\n\n" +
-                       $"Player Stamina:\n{playerStamina}\n\n" +
-                       $"Current Levels:\n{sceneTransitioner.currentLevelComplete}\n\n" + 
-                       $"Gold:\n{playerGold}";
-    }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -5,151 +6,117 @@ using UnityEngine.SceneManagement;
 
 public class PlayerStats : MonoBehaviour
 {
+    [SerializeField] private PlayerBaseStats baseStats;
+    public static PlayerStats Instance {get; private set;}
+
+
+    /* I need to rethink how I am operating this script. Currently I am using each script outside as the base,
+         then setting this one, then sending it to set the other scripts value. What I should be doing is changing
+         the stat here when it is upgraded then, making a call from the health script for instacne to pull teh value when needed.
+         Rather than constantly updating these values with the current outside values*/
+
     [Header("Player Stats")]
-    public float healthCurrent;
-    public float attackSpeedCurrent;
-    public float staminaCurrent;
-    public float attackCurrent;
-    //public float blessingsCurrent;
-    public int goldCollectedCurrent;
+    public float MaxHealth { get; private set; }
+    public event Action<float, float> OnHealthChanged;
+    public float MaxStamina { get; private set; }
+    public event Action<float, float> OnStaminaChanged;
+    public float AttackCurrent { get; private set; }
+    public event Action<float> OnAttackDamageChanged;
+    public int GoldCurrent { get; private set; }
+    public event Action<int> OnGoldChanged;
 
-
-
-    //DEv Note: disabled gold gui display in GUi Tests, 
-    // need to add the ability to sewt the refrence to teh player afte rthe player spawns in.
-
-    [SerializeField] private PlayerController playerController;
-    [SerializeField] private PlayerAttackController playerAttackController;
-    [SerializeField] private PlayerInventory playerInventory;
-
-    private Health playerHealth;
-
+    
 
     [SerializeField] private LevelUpMenuHandler levelUpMenuHandler;
 
 
     void Awake()
     {
-        DontDestroyOnLoad(gameObject);
+        MaxHealth = baseStats.maxHealth;
+        OnHealthChanged?.Invoke(MaxHealth,MaxHealth);
+        MaxStamina = baseStats.maxStamina;
+        OnStaminaChanged?.Invoke(MaxStamina,MaxStamina);
+        AttackCurrent = baseStats.attackDamage;
+        OnAttackDamageChanged?.Invoke(AttackCurrent);
+        GoldCurrent = baseStats.goldCollected;
+        OnGoldChanged?.Invoke(GoldCurrent);
 
-        //SaveSystem.Load();
+        if(SceneManager.GetActiveScene().name == "SafeZone" || SceneManager.GetActiveScene().name.Contains("Dev Testing"))
+        {
+            levelUpMenuHandler = FindAnyObjectByType<MenuOpener>().GetComponentInChildren<LevelUpMenuHandler>();
+        }
     }
 
     public void SetValuesOnSpawn()
     {
         Debug.Log("Scene Name: " + SceneManager.GetActiveScene().name);
         //can not refernce it in the dungeon scenes, will need to handle better
-        if(SceneManager.GetActiveScene().name == "SafeZone")
+        if(SceneManager.GetActiveScene().name == "SafeZone" || SceneManager.GetActiveScene().name.Contains("Dev Testing"))
         {
-            levelUpMenuHandler = FindAnyObjectByType<LevelUpMenuHandler>().GetComponentInChildren<LevelUpMenuHandler>();
+            levelUpMenuHandler = FindAnyObjectByType<MenuOpener>().GetComponentInChildren<LevelUpMenuHandler>();
         }
 
-        playerController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerController>();
-        playerAttackController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerAttackController>();
-        playerInventory = FindAnyObjectByType<PlayerInventory>().GetComponent<PlayerInventory>();
         
-        playerHealth = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>();
-        healthCurrent = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>().baseHealth;
-
-        staminaCurrent = playerAttackController.baseStamina;
-        attackCurrent = playerAttackController.attackDamage;
-        attackSpeedCurrent = playerAttackController.attackSpeed;
-        goldCollectedCurrent = playerInventory.goldCollected;
-        
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        // levelUpMenuHandler = GameObject.FindGameObjectWithTag("Player").GetComponentInChildren<LevelUpMenuHandler>();
-        // playerController = GetComponent<PlayerController>();
-        // playerAttackController = GetComponent<PlayerAttackController>();
-        // //playerInventory = GetComponent<PlayerInventory>();
-        // playerHealth = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>();
-
-        // Current player stats values
-        //healthCurrent = GameObject.FindGameObjectWithTag("Player").GetComponent<Health>().baseHealth;
-        // staminaCurrent = playerAttackController.baseStamina;
-        // attackCurrent = playerAttackController.attackDamage;
-        // attackSpeedCurrent = playerAttackController.attackSpeed;
-        //blessingsCurrent
-
-        // Change
-
-
-    }
-
-    void Update()
-    {
-        attackCurrent = playerAttackController.attackDamage;
-
-
-        healthCurrent = playerHealth.baseHealth;
-        //playerHealth.currentHealth = healthCurrent;
-
-
-        staminaCurrent = playerAttackController.baseStamina;
-        //playerController.currentStamina = staminaCurrent;
-
-        attackSpeedCurrent = playerAttackController.attackSpeed;
-
-        goldCollectedCurrent = playerInventory.goldCollected;
-    }
-
-
-    // Health
-    public void ChangeHealthModifier(float amount)
-    {
-        playerHealth.baseHealth += amount;
-        playerInventory.goldCollected -= levelUpMenuHandler.itemCosts["Health"];
-        playerHealth.currentHealth = playerHealth.baseHealth;
-
     }
     
-    // Defense
-    public void ChangeAttackSpeedModifier(float amount)
+
+    // Health
+    public void ChangeCurrentMaxHealth(float amount)
     {
-        playerAttackController.attackSpeed -= amount;
-        playerInventory.goldCollected -= levelUpMenuHandler.itemCosts["AttackSpeed"];
+        MaxHealth += amount;
+        Debug.Log("Player Stats - max health increased by: " + amount);
+        SubtractGold(levelUpMenuHandler.itemCosts["Health"]);
+        
+        OnHealthChanged?.Invoke(MaxHealth, MaxHealth);
+        Debug.Log("PLayer Stats - Invoked onHealthChanged");
     }
+    
 
     // Stamina
-    public void ChangeStaminaModifier(float amount)
+    public void ChangeCurrentMaxStamina(float amount)
     {
-        playerAttackController.baseStamina += amount;
-        playerInventory.goldCollected -= levelUpMenuHandler.itemCosts["Stamina"];
+        MaxStamina += amount;
+        SubtractGold(levelUpMenuHandler.itemCosts["Stamina"]);
+        OnStaminaChanged?.Invoke(MaxStamina, MaxStamina);
     }
 
     // Attack
-    public void ChangeAttackModifier(float amount)
+    public void ChangeCurrentMaxAttack(float amount)
     {
-        playerAttackController.attackDamage += amount;
-        playerInventory.goldCollected -= levelUpMenuHandler.itemCosts["Attack"];
+        AttackCurrent += amount;
+        SubtractGold(levelUpMenuHandler.itemCosts["Attack"]);
+        OnAttackDamageChanged?.Invoke(AttackCurrent);
+    }
 
-}
-
-    // Blessings
-    public void ChangeBlessingModifier(float amount)
+    public void IncreaseTotalGold()
     {
+        GoldCurrent += UnityEngine.Random.Range(5, 101);
+        OnGoldChanged?.Invoke(GoldCurrent);
+        //SaveSystem.Save("stats");
+    }
+
+    private void SubtractGold(int amount)
+    {
+        GoldCurrent -= amount;
+        OnGoldChanged?.Invoke(GoldCurrent);
+        Debug.Log("Player Stats - subtracted gold");
     }
 
 
     public void Save(ref PlayerStatsData data)
     {
-        data.attackDamage = attackCurrent;
-        data.stamina = staminaCurrent; 
-        data.attackSpeed = attackSpeedCurrent;
-        data.health = healthCurrent;
-        data.goldCollected = goldCollectedCurrent;
+        data.attackDamage = AttackCurrent;
+        data.stamina = MaxStamina; 
+        data.health = MaxHealth;
+        data.goldCollected = GoldCurrent;
     }
 
     public void Load(PlayerStatsData data)
     {
-        playerAttackController.attackDamage = data.attackDamage;
-        playerAttackController.baseStamina = data.stamina;
-        playerAttackController.attackSpeed = data.attackSpeed;
-        playerHealth.baseHealth = data.health;
-        playerInventory.goldCollected = data.goldCollected;
+        AttackCurrent = data.attackDamage;
+        MaxStamina = data.stamina;
+        MaxHealth = data.health;
+        GoldCurrent = data.goldCollected;
 
     }
 

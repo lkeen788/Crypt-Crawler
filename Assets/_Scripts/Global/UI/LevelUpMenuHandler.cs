@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEditor.Search;
+using Unity.VisualScripting;
 
 public class LevelUpMenuHandler : MonoBehaviour
 {
@@ -13,7 +14,7 @@ public class LevelUpMenuHandler : MonoBehaviour
 
     private PlayerController playerController;
     private PlayerInventory playerInventory;
-
+    private Health playerHealth;
     private PlayerStats playerStats;
 
     // UI - Text 
@@ -21,8 +22,6 @@ public class LevelUpMenuHandler : MonoBehaviour
     public TextMeshProUGUI healthButtonText;
     public TextMeshProUGUI attackText;
     public TextMeshProUGUI attackButtonText;
-    public TextMeshProUGUI attackSpeedText;
-    public TextMeshProUGUI attackSpeedButtonText;
     public TextMeshProUGUI staminaText;
     public TextMeshProUGUI staminaButtonText;
     //public TextMeshProUGUI blessingsText;
@@ -31,8 +30,6 @@ public class LevelUpMenuHandler : MonoBehaviour
     public Button increaseAttackButton;
     public Button increaseHealthButton;
     public Button increaseStaminaButton;
-    public Button increaseAttackSpeedButton;
-    //public Button increaseBlessingsButton;
 
 
     // Modifier Costs
@@ -40,28 +37,24 @@ public class LevelUpMenuHandler : MonoBehaviour
     
     [Header("Player Stats Increase Cost")]
     [SerializeField] private int healthModifierCost;
-    [SerializeField] private int attackSpeedCost;
     [SerializeField] private int staminaModifierCost;
     [SerializeField] private int attackModifierCost;
-    //[SerializeField] private int blessingsModifierCost;
 
     private bool hasGold;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         //gameObject.SetActive(false);
 
-        playerStats = FindAnyObjectByType<PlayerStats>().GetComponentInParent<PlayerStats>();
+        playerStats = FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>();
         playerInventory = FindAnyObjectByType<PlayerInventory>().GetComponentInParent<PlayerInventory>();
+        playerHealth = GameObject.FindWithTag("Player").GetComponent<Health>();
 
         hasGold = false;
 
         itemCosts.Add("Attack", attackModifierCost);
         itemCosts.Add("Health", healthModifierCost);
         itemCosts.Add("Stamina", staminaModifierCost);
-        itemCosts.Add("AttackSpeed", attackSpeedCost);
-        //itemCosts.Add("Blessings", 10);
 
     }
 
@@ -69,18 +62,11 @@ public class LevelUpMenuHandler : MonoBehaviour
     void Update()
     {
         // Attack
-        SetStatString("Attack", attackText, attackButtonText, increaseAttackButton, playerStats.attackCurrent.ToString());
+        SetStatString("Attack", attackText, attackButtonText, increaseAttackButton, playerStats.AttackCurrent.ToString());
         // Health
-        SetStatString("Health", healthText, healthButtonText, increaseHealthButton, playerStats.healthCurrent.ToString());
-        // Defense
-        SetStatString("AttackSpeed", attackSpeedText, attackSpeedButtonText, increaseAttackSpeedButton, playerStats.attackSpeedCurrent.ToString());
+        SetStatString("Health", healthText, healthButtonText, increaseHealthButton, playerStats.MaxHealth.ToString());
         // Stamina
-        SetStatString("Stamina", staminaText, staminaButtonText, increaseStaminaButton, playerStats.staminaCurrent.ToString());
-        
-        // attackButtonText.text = "Increase Attack - " + itemCosts["Attack"] + " Gold";
-        // attackText.text = "Attack: " + playerStats.attackCurrent.ToString();
-        // increaseAttackButton.interactable = playerInventory.goldCollected >= itemCosts["Attack Cost"] ? true : false;
-        
+        SetStatString("Stamina", staminaText, staminaButtonText, increaseStaminaButton, playerStats.MaxStamina.ToString());
         
     }
 
@@ -95,21 +81,19 @@ public class LevelUpMenuHandler : MonoBehaviour
 
     public void IncreaseHealth()
     {
-        playerStats.ChangeHealthModifier(10f);
+        playerStats.ChangeCurrentMaxHealth(10f);
+        Debug.Log("Level Handler - Health Increase by 10f");
     }
     
     public void IncreaseAttack()
     {
-        playerStats.ChangeAttackModifier(5f);
+        playerStats.ChangeCurrentMaxAttack(5f);
     }
     
     public void IncreaseStamina()
     {
-        playerStats.ChangeStaminaModifier(10f);
+        playerStats.ChangeCurrentMaxStamina(10f);
     }
     
-    public void IncreaseAttackSpeed()
-    {
-        playerStats.ChangeAttackSpeedModifier(0.1f);
-    }
+
 }

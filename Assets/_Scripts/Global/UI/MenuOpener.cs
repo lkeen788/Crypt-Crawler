@@ -10,7 +10,7 @@ public class MenuOpener : InteractableObject
     {
         base.Start();
         
-        menu = GetComponentInChildren<LevelUpMenuHandler>().gameObject;       
+        //menu = GetComponentInChildren<LevelUpMenuHandler>().gameObject;       
 
         isMenuOpen = false;
         
@@ -35,6 +35,7 @@ public class MenuOpener : InteractableObject
         {
             Time.timeScale = 1f;
             Cursor.visible = false;
+            SaveSystem.Save("stats");
         }
 
         menu.SetActive(isMenuOpen);

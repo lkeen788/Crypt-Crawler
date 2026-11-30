@@ -1,6 +1,7 @@
 using UnityEngine;
 using Unity.Mathematics;
 using TMPro;
+using System.Collections;
 
 public class FloatingHealth : MonoBehaviour
 {
@@ -14,6 +15,8 @@ public class FloatingHealth : MonoBehaviour
 
     [SerializeField] private GameObject enemy;
     [SerializeField] private Health enemyHealth;
+    
+    public Material flashMat;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -49,5 +52,7 @@ public class FloatingHealth : MonoBehaviour
             
         }
     }
+
+    
 }
 

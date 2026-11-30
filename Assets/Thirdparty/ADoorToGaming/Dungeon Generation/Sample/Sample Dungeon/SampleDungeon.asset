@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d62506d862525b54badbf2fc3873e731, type: 3}
   m_Name: SampleDungeon
   m_EditorClassIdentifier: Assembly-CSharp::DungeonGenerationType
-  minRoomCount: 20
-  maxRoomCount: 30
+  minRoomCount: 5
+  maxRoomCount: 5
   firstGroup: Basic
   rooms:
   - dungeonRoom: {fileID: 3861150858600122247, guid: bb982c933e2f4c646b9f363ceaee5892, type: 3}

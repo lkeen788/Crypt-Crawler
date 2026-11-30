@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,39 +10,56 @@ public class PlayerInventory : MonoBehaviour
     [SerializeField] public int goldCollected;
     //[SerializeField] private int currentGoldCollected;
 
+    PlayerStats playerStats;
+    public event Action<int> OnGoldChanged;
+
+    void Awake()
+    {
+        playerStats = GetComponent<PlayerStats>();
+        goldCollected = playerStats.GoldCurrent;
+        OnGoldChanged?.Invoke(goldCollected);
+    }
+
 
     void Start()
     {
-
-    }
-
-    void Update()
-    {
-
-        if(goldCollected < 0)
-        {
-            goldCollected = 0;
-        }
+        goldCollected = playerStats.GoldCurrent;
 
     }
 
 
-    public void IncreaseTotalGold()
-    {
-        goldCollected += Random.Range(5, 101);
-        SaveSystem.Save("stats");
-    }
 
-    // public void Save(ref PlayerInventoryData data)
+    // public void IncreaseTotalGold()
     // {
-    //     data.goldCollected = goldCollected;
+    //     goldCollected += UnityEngine.Random.Range(5, 101);
+    //     //SaveSystem.Save("stats");
     // }
 
-    // public void Load(PlayerInventoryData data)
-    // {
-    //     goldCollected = data.goldCollected;
+    private void OnEnable()
+    {
+        playerStats.OnGoldChanged += UpdateGold;
+    }
 
-    // }
+    private void OnDisable()
+    {
+        playerStats.OnGoldChanged -= UpdateGold;
+    }
+
+    private void UpdateGold(int current)
+    {
+        goldCollected = current;
+    }
+
+    public void Save(ref PlayerInventoryData data)
+    {
+        data.goldCollected = goldCollected;
+    }
+
+    public void Load(PlayerInventoryData data)
+    {
+        goldCollected = data.goldCollected;
+
+    }
 
 
 }
