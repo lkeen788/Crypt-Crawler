@@ -22,6 +22,9 @@ public abstract  class Weapon : MonoBehaviour
     public AudioSource playerAudioSource;
     public PlayerStats playerStats;
 
+    public const string ATTACK1 = "Attack 1";
+    public const string ATTACK2 = "Attack 2";
+
 
     void Awake()
     {
@@ -36,4 +39,10 @@ public abstract  class Weapon : MonoBehaviour
     public abstract void MainAttack();
 
     public abstract void SecondaryAttack();
+
+    public void ResetAttack()
+    {
+        isAttacking = false;
+        readyToAttack = true;
+    }
 }

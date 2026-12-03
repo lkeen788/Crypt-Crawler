@@ -7,9 +7,6 @@ public class MeleeWeapon : Weapon
     private float _attackRange;
     private float _attackDistance;
 
-    //animations
-    public const string ATTACK1 = "Attack 1";
-    public const string ATTACK2 = "Attack 2";
 
     public override void MainAttack()
     {
@@ -41,12 +38,6 @@ public class MeleeWeapon : Weapon
     public override void SecondaryAttack()
     {
         //charge a ahrder hitting attack with a longer cooldown.
-    }
-
-    private void ResetAttack()
-    {
-        isAttacking = false;
-        readyToAttack = true;
     }
 
     private void SendAttackRaycast()

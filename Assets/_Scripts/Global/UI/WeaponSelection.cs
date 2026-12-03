@@ -12,6 +12,6 @@ public class WeaponSelection : MonoBehaviour
 
     public void AssignWeaponClass()
     {
-        playerAttackController.OnWEaponSwitched(weaponId);
+        playerAttackController.OnWeaponSwitched(weaponId);
     }
 }

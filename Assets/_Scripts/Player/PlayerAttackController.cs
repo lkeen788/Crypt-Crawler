@@ -34,7 +34,7 @@ public class PlayerAttackController : MonoBehaviour
     //weapon reference
     public GameObject weaponHolder;
     public List<Weapon> weapons = new List<Weapon>();
-    [SerializeField] private Weapon currentWeapon;
+    [SerializeField] public Weapon currentWeapon;
 
     [Header("Blocking Behavior")]
     [SerializeField] private MeshRenderer _shieldMeshRenderer;
@@ -160,7 +160,7 @@ public class PlayerAttackController : MonoBehaviour
         currentWeapon.GetComponent<Weapon>().MainAttack();
     }
 
-    public void OnWEaponSwitched(int weaponId)
+    public void OnWeaponSwitched(int weaponId)
     {
         currentWeapon.gameObject.SetActive(false);
         currentWeapon = weapons[weaponId];
@@ -190,40 +190,40 @@ public class PlayerAttackController : MonoBehaviour
         attackDamage = current;
     }
 
-    public void LightAttack()
-    {
-        //Dev Note: There is something off about the attack
-        // I swing and move back then the hit does not register. 
+    // public void LightAttack()
+    // {
+    //     //Dev Note: There is something off about the attack
+    //     // I swing and move back then the hit does not register. 
 
-        if(!_readyToAttack || isAttacking) return;
+    //     if(!_readyToAttack || isAttacking) return;
 
-        _readyToAttack = false;
-        isAttacking = true;
+    //     _readyToAttack = false;
+    //     isAttacking = true;
 
-        Invoke(nameof(ResetAttack), attackSpeed);
-        Invoke(nameof(AttackRaycast), _attackDelay);
+    //     Invoke(nameof(ResetAttack), attackSpeed);
+    //     Invoke(nameof(AttackRaycast), _attackDelay);
 
-        //break up the repetative sound by pitching the sound up and down
-        //playerController.audioSource.pitch = UnityEngine.Random.Range(0.9f, 1.1f);
-        //playerController.audioSource.PlayOneShot(_swordSwing);
+    //     //break up the repetative sound by pitching the sound up and down
+    //     //playerController.audioSource.pitch = UnityEngine.Random.Range(0.9f, 1.1f);
+    //     //playerController.audioSource.PlayOneShot(_swordSwing);
 
 
-        //Using SoundManager
-        float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
-        SoundManager.PlaySound(SoundType.ATTACKSWING, _playerAudioSource, 0.5f, rndPitch, false);
+    //     //Using SoundManager
+    //     float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
+    //     SoundManager.PlaySound(SoundType.ATTACKSWING, _playerAudioSource, 0.5f, rndPitch, false);
 
-        // vary the attack animations kinda like a combo system
-        if(_attackCount == 0)
-        {
-            playerController.ChangeAnimationState(ATTACK1);
-            _attackCount++;
-        }
-        else
-        {
-            playerController.ChangeAnimationState(ATTACK2);
-            _attackCount = 0;
-        }
-    }
+    //     // vary the attack animations kinda like a combo system
+    //     if(_attackCount == 0)
+    //     {
+    //         playerController.ChangeAnimationState(ATTACK1);
+    //         _attackCount++;
+    //     }
+    //     else
+    //     {
+    //         playerController.ChangeAnimationState(ATTACK2);
+    //         _attackCount = 0;
+    //     }
+    // }
 
     void OnDrawGizmos()
     {
@@ -289,55 +289,55 @@ public class PlayerAttackController : MonoBehaviour
         
     }
 
-    void AttackRaycast()
-    {
-        // reference the player controller fo rthe cam
-        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, _attackDistance, _attackLayer))
-        {
-            HitTarget(hit.point);
-            if (hit.collider.CompareTag("Enemy"))
-            {
-                //add the buff and debuff 
-                hit.collider.gameObject.GetComponent<Health>().Damage(attackDamage);
+    // void AttackRaycast()
+    // {
+    //     // reference the player controller fo rthe cam
+    //     if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, _attackDistance, _attackLayer))
+    //     {
+    //         HitTarget(hit.point);
+    //         if (hit.collider.CompareTag("Enemy"))
+    //         {
+    //             //add the buff and debuff 
+    //             hit.collider.gameObject.GetComponent<Health>().Damage(attackDamage);
 
-                //lastAttackedEnemy = hit.collider.gameObject;
-            }
-            else
-            {
-                //lastAttackedEnemy = null;
-            }
-        }
-        else
-        {
+    //             //lastAttackedEnemy = hit.collider.gameObject;
+    //         }
+    //         else
+    //         {
+    //             //lastAttackedEnemy = null;
+    //         }
+    //     }
+    //     else
+    //     {
             
-            //lastAttackedEnemy = null;
-        }
-    }
+    //         //lastAttackedEnemy = null;
+    //     }
+    // }
 
-    void ResetAttack()
-    {
-        isAttacking = false;
-        _readyToAttack  = true;
-    }
+    // void ResetAttack()
+    // {
+    //     isAttacking = false;
+    //     _readyToAttack  = true;
+    // }
 
-    void HitTarget(Vector3 pos)
-    {
-        //this is for when the enemy is actually hit, may need to move this to the enemy in order to play the sound from the enemy hit
-
-
-
-        //refrence player controller for the audio source
-        //playerController.audioSource.pitch = 1;
-        //playerController.audioSource.PlayOneShot(_hitSound);
-
-        //using SoundManager
-        float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
-        SoundManager.PlaySound(SoundType.ATTACKHIT, _playerAudioSource, 0.5f, rndPitch, false);
+    // void HitTarget(Vector3 pos)
+    // {
+    //     //this is for when the enemy is actually hit, may need to move this to the enemy in order to play the sound from the enemy hit
 
 
-        //GameObject hitObject = Instantiate(hitEffect, pos, Quaternion.identity);
-        //Destroy(hitObject, 20);
-    }
+
+    //     //refrence player controller for the audio source
+    //     //playerController.audioSource.pitch = 1;
+    //     //playerController.audioSource.PlayOneShot(_hitSound);
+
+    //     //using SoundManager
+    //     float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
+    //     SoundManager.PlaySound(SoundType.ATTACKHIT, _playerAudioSource, 0.5f, rndPitch, false);
+
+
+    //     //GameObject hitObject = Instantiate(hitEffect, pos, Quaternion.identity);
+    //     //Destroy(hitObject, 20);
+    // }
 
 
 }

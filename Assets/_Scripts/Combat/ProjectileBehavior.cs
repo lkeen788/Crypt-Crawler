@@ -1,0 +1,43 @@
+using UnityEngine;
+
+public class ProjectileBehavior : MonoBehaviour
+{
+    [SerializeField] private Projectile projectileBase;
+
+    public float travelSpeed;
+    [SerializeField] private float decayTime;
+
+    void Awake()
+    {
+        travelSpeed = projectileBase.travelSpeed;
+        decayTime = projectileBase.decayTime;
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        //will need to add an exclusion for spawn layers
+
+        if(other.gameObject.layer == 7)
+        {
+            DebugHitName(other.name);
+            Debug.Log("Projectile Hit Enemy!");
+            other.GetComponent<Health>().Damage(projectileBase.damage);
+            Destroy(gameObject);
+        }
+        else
+        {
+            DebugHitName(other.name);
+            Destroy(gameObject);
+        }
+    }
+
+    private void DebugHitName(string name)
+    {
+        Debug.Log("Projectile Hit: " + name);
+    }
+
+    void Update()
+    {
+        Destroy(gameObject, decayTime * Time.deltaTime);
+    }
+}

@@ -112,7 +112,7 @@ public class PlayerController : MonoBehaviour
         if(isGrounded && _PlayerVelocity.y < 0)
             _PlayerVelocity.y = -2f;
         controller.Move(_PlayerVelocity * Time.deltaTime);
-        if(!attackController.isAttacking)
+        if(!attackController.currentWeapon.isAttacking)
         {
             if(playerVelocityX != 0 || playerVelocityZ != 0)
             {
@@ -200,7 +200,7 @@ public class PlayerController : MonoBehaviour
     private void SetAnimations()
     {
         //if PLayer is not attacking
-        if (!attackController.isAttacking)
+        if (!attackController.currentWeapon.isAttacking)
         {
             if(_PlayerVelocity.x == 0 && _PlayerVelocity.z == 0)
             {
