@@ -3,13 +3,14 @@ using UnityEngine;
 
 public class MeleeWeapon : Weapon
 {
-
-    private float _attackRange;
-    private float _attackDistance;
+    [Header("Melee Weapon Stats")]
+    //public float attackRange;
+    public float attackDistance;
 
 
     public override void MainAttack()
     {
+        Debug.Log("Main attack firing");
         if(!readyToAttack || isAttacking) return;
 
         readyToAttack = false;
@@ -43,19 +44,29 @@ public class MeleeWeapon : Weapon
     private void SendAttackRaycast()
     {
         // reference the player controller fo rthe cam
-        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, _attackDistance, attackLayer))
+        if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, attackDistance, attackLayer))
         {
+            HitTarget(hit.point);
             //HitTarget(hit.point);
             if (hit.collider.CompareTag("Enemy"))
             {
+                Debug.Log("enemy hit detection success");
+                if(modifiersList.Count > 0)
+                {
+                    foreach (ModiferBase modifier in modifiersList)
+                    {   
+                        modifier.OnHit(hit.collider.gameObject);
+                    }
+                }
                 hit.collider.gameObject.GetComponent<Health>().Damage(weaponDamage);
             }
             
         }
     }
 
-    private void HitTarget()
+    private void HitTarget(Vector3 pos)
     {
-        
+        float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
+        SoundManager.PlaySound(SoundType.ATTACKHIT, playerAudioSource, 0.5f, rndPitch, false);
     }
 }

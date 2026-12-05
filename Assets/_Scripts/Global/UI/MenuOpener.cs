@@ -27,6 +27,7 @@ public class MenuOpener : InteractableObject
         isMenuOpen = !isMenuOpen;
         if (isMenuOpen)
         {
+            Cursor.lockState = CursorLockMode.Confined;
             Time.timeScale = 0f;
             Cursor.visible = true;
             
@@ -34,6 +35,7 @@ public class MenuOpener : InteractableObject
         else
         {
             Time.timeScale = 1f;
+            Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
             SaveSystem.Save("stats");
         }

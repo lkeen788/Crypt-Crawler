@@ -22,13 +22,13 @@ public class PlayerAttackController : MonoBehaviour
     //  ---------------  //
     [Header("Attack Behavior")]
     [SerializeField] private float _attackDistance;
-    [SerializeField] private float _attackDelay = 0.4f;
-    public float attackSpeed;
-    public float attackDamage;
+    //[SerializeField] private float _attackDelay = 0.4f;
+    //public float attackSpeed;
+    //public float attackDamage;
     [SerializeField] private LayerMask _attackLayer;
-    public bool isAttacking;
-    [SerializeField] private bool _readyToAttack;
-    [SerializeField] private int _attackCount;
+    //public bool isAttacking;
+    //[SerializeField] private bool _readyToAttack;
+    //[SerializeField] private int _attackCount;
     public GameObject lastAttackedEnemy;
 
     //weapon reference
@@ -80,9 +80,9 @@ public class PlayerAttackController : MonoBehaviour
         playerController = GetComponent<PlayerController>();
 
         // Attacking Setup
-        attackDamage = playerStats.AttackCurrent;
-        isAttacking = false;
-        _readyToAttack = true;
+        // attackDamage = playerStats.AttackCurrent;
+        // isAttacking = false;
+        // _readyToAttack = true;
 
         //Stamina
         baseStamina = playerStats.MaxStamina;
@@ -101,7 +101,7 @@ public class PlayerAttackController : MonoBehaviour
         _reticle.color = Color.green;
 
         OnStaminaChanged?.Invoke(currentStamina, playerStats.MaxStamina);
-        OnAttackDamageChanged?.Invoke(attackDamage);
+        //OnAttackDamageChanged?.Invoke(attackDamage);
     }
 
     // Update is called once per frame
@@ -187,7 +187,7 @@ public class PlayerAttackController : MonoBehaviour
     }
     private void UpdateAttack(float current)
     {
-        attackDamage = current;
+        //attackDamage = current;
     }
 
     // public void LightAttack()
@@ -229,7 +229,7 @@ public class PlayerAttackController : MonoBehaviour
     {
        
         Gizmos.color = Color.blue;
-        Gizmos.DrawWireSphere(transform.position, _attackDistance);
+        //Gizmos.DrawWireSphere(transform.position, _attackDistance);
 
     }
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public abstract  class Weapon : MonoBehaviour
 {
@@ -9,13 +10,14 @@ public abstract  class Weapon : MonoBehaviour
 
 
 
-    //internal vars
+    [Header("Interanl Variables")]
     public bool readyToAttack;
     public bool isAttacking;
     public int attackCount;
     public LayerMask attackLayer;
 
-    
+    [Header("Modifiers")]
+    public List<ModiferBase> modifiersList = new List<ModiferBase>();
 
     //player hookups
     public PlayerController playerController;
@@ -34,6 +36,8 @@ public abstract  class Weapon : MonoBehaviour
 
         isAttacking = false;
         readyToAttack = true;
+
+        
     }
 
     public abstract void MainAttack();

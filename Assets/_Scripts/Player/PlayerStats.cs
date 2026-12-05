@@ -10,11 +10,6 @@ public class PlayerStats : MonoBehaviour
     public static PlayerStats Instance {get; private set;}
 
 
-    /* I need to rethink how I am operating this script. Currently I am using each script outside as the base,
-         then setting this one, then sending it to set the other scripts value. What I should be doing is changing
-         the stat here when it is upgraded then, making a call from the health script for instacne to pull teh value when needed.
-         Rather than constantly updating these values with the current outside values*/
-
     [Header("Player Stats")]
     public float MaxHealth { get; private set; }
     public event Action<float, float> OnHealthChanged;

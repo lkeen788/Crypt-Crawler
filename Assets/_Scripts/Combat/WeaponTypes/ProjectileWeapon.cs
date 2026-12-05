@@ -43,8 +43,18 @@ public class ProjectileWeapon : Weapon
         Debug.DrawRay(projectileOrigin.transform.position, projectileOrigin.transform.forward, Color.red);
         //Vector3 spawnPoint = projectileOrigin.transform.position + new Vector3(10f, 0f, 0f);
         GameObject clone = Instantiate(projectile, projectileOrigin.transform.position, projectileOrigin.transform.rotation);
+        clone.GetComponent<ProjectileBehavior>().InitializeWeaponOrgin(gameObject);
         clone.GetComponent<Rigidbody>().linearVelocity = clone.transform.forward * clone.GetComponent<ProjectileBehavior>().travelSpeed;
     
+    }
+
+    public void RegisterHit(Collider other)
+    {
+        other.GetComponent<Health>().Damage(weaponDamage);
+        foreach (ModiferBase modifier in modifiersList)
+        {
+            modifier.OnHit(other.gameObject);
+        }
     }
 
 }

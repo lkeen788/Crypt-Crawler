@@ -1,16 +1,24 @@
 using UnityEngine;
+using UnityEngine.PlayerLoop;
 
 public class ProjectileBehavior : MonoBehaviour
 {
     [SerializeField] private Projectile projectileBase;
+    [SerializeField] private GameObject weaponOrigin;
 
     public float travelSpeed;
     [SerializeField] private float decayTime;
 
+    
     void Awake()
     {
         travelSpeed = projectileBase.travelSpeed;
         decayTime = projectileBase.decayTime;
+    }
+
+    public void InitializeWeaponOrgin(GameObject weapon)
+    {
+        weaponOrigin = weapon;
     }
 
     void OnTriggerEnter(Collider other)
@@ -21,7 +29,10 @@ public class ProjectileBehavior : MonoBehaviour
         {
             DebugHitName(other.name);
             Debug.Log("Projectile Hit Enemy!");
-            other.GetComponent<Health>().Damage(projectileBase.damage);
+            
+            //other.GetComponent<Health>().Damage(projectileBase.damage);
+            weaponOrigin.GetComponent<ProjectileWeapon>().RegisterHit(other);
+
             Destroy(gameObject);
         }
         else

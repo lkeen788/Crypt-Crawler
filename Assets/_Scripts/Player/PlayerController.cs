@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Runtime.Serialization;
-using NUnit.Framework;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -32,6 +31,8 @@ public class PlayerController : MonoBehaviour
 
     [Header("Camera")]
     public Camera cam;
+
+    [Range(0.02f, 0.2f)]
     public float mouseSensitivity;
     public float gamepadSensitivity;
     
@@ -59,8 +60,8 @@ public class PlayerController : MonoBehaviour
         input = playerInput.Player;
         AssignInputs();
 
-        //Cursor.lockState = CursorLockMode.Locked;
-        //Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
 
         // Movement
         currentMovementSpeed = baseMovementSpeed;
@@ -85,6 +86,9 @@ public class PlayerController : MonoBehaviour
         playerVelocityX = controller.velocity.x;
         playerVelocityX = controller.velocity.z;
 
+
+
+
         SetAnimations();
     }
 
@@ -92,12 +96,12 @@ public class PlayerController : MonoBehaviour
     void FixedUpdate()
     { 
         MoveInput(input.Move.ReadValue<Vector2>()); 
-        LookInput(input.Look.ReadValue<Vector2>()); 
+        //LookInput(input.Look.ReadValue<Vector2>()); 
     }
 
     void LateUpdate()
     { 
-        //LookInput(input.Look.ReadValue<Vector2>()); 
+        LookInput(input.Look.ReadValue<Vector2>()); 
     }
 
 
@@ -131,12 +135,12 @@ public class PlayerController : MonoBehaviour
         float mouseX = input.x;
         float mouseY = input.y;
 
-        xRotation -= mouseY * Time.deltaTime * mouseSensitivity;
+        xRotation -= mouseY * mouseSensitivity;
         xRotation = Mathf.Clamp(xRotation, -80, 80);
 
         cam.transform.localRotation = Quaternion.Euler(xRotation, 0, 0);
         
-        transform.Rotate(Vector3.up * (mouseX * Time.deltaTime * mouseSensitivity));
+        transform.Rotate(Vector3.up * (mouseX * mouseSensitivity));
     }
 
     //Input Actions
