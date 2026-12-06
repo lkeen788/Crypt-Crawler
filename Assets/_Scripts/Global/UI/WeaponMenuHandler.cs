@@ -5,7 +5,8 @@ using UnityEngine;
 public class WeaponMenuHandler : MonoBehaviour
 {
 
-    private PlayerAttackController playerAttackController;
+    [SerializeField] private PlayerAttackController playerAttackController;
+    private GameObject player;
     public GameObject weaponSelectPanel;
     public GameObject button;
 
@@ -15,16 +16,22 @@ public class WeaponMenuHandler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        player = GameObject.FindGameObjectWithTag("Player");
+
+        if (player)
+        {
+            playerAttackController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerAttackController>();
+            PopulateWeaponsList();
+        }
+
+    }
+
+    public void InitializePlayerWeaponMenu()
+    {
         playerAttackController = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerAttackController>();
         PopulateWeaponsList();
-
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 
     // need to creat a function that looks at the players weapons list and instantiated buttons based on the list
 

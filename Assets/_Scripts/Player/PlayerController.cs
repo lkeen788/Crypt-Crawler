@@ -34,7 +34,8 @@ public class PlayerController : MonoBehaviour
 
     [Range(0.02f, 0.2f)]
     public float mouseSensitivity;
-    public float gamepadSensitivity;
+    [Range(0.02f, 0.2f)]
+    public float gamepadSensitivity = 0.2f;
     
 
     float xRotation = 0f;
@@ -129,18 +130,21 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    void LookInput(Vector2 input)
+    void LookInput(Vector2 inputVec)
     {
+        bool isGamepad = input.Look.activeControl?.device is Gamepad;
 
-        float mouseX = input.x;
-        float mouseY = input.y;
+        float currentSensitivity = isGamepad ? gamepadSensitivity : mouseSensitivity;
 
-        xRotation -= mouseY * mouseSensitivity;
+        float mouseX = inputVec.x;
+        float mouseY = inputVec.y;
+
+        xRotation -= mouseY * currentSensitivity;
         xRotation = Mathf.Clamp(xRotation, -80, 80);
 
         cam.transform.localRotation = Quaternion.Euler(xRotation, 0, 0);
         
-        transform.Rotate(Vector3.up * (mouseX * mouseSensitivity));
+        transform.Rotate(Vector3.up * (mouseX * currentSensitivity));
     }
 
     //Input Actions

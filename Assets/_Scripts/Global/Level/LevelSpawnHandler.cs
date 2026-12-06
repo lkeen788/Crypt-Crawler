@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using DungeonGeneration;
 using SmallHedge.SoundManager;
@@ -19,16 +20,19 @@ public class LevelSpawnHandler : MonoBehaviour
     private PlayerStats playerStats;
     private GUITest guiTest;
 
+    private WeaponMenuHandler weaponMenu;
 
 
     void Start()
     {
-        playerStats = FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>();
+        //playerStats = FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>();
         //guiTest = FindAnyObjectByType<GUITest>().GetComponent<GUITest>();
         spawnPoint = instantiateSpawnPoint.spawnObject;
+        //weaponMenu = GameObject.FindAnyObjectByType<WeaponMenuHandler>().GetComponent<WeaponMenuHandler>();
 
         if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation")
         {
+            weaponMenu = GameObject.FindAnyObjectByType<WeaponMenuHandler>().GetComponent<WeaponMenuHandler>();
             SpawnPlayer();
             //SaveSystem.Load();
         }
@@ -49,7 +53,9 @@ public class LevelSpawnHandler : MonoBehaviour
 
         spawnPoint = gameObject;
 
-        player = GameObject.FindGameObjectWithTag("Player");
+        //player = GameObject.FindGameObjectWithTag("Player");
+        playerStats = player.GetComponent<PlayerStats>();
+        guiTest = player.GetComponent<GUITest>();
 
         //NOTE: characterController wants to force player position at start
         if(player != null)
@@ -59,6 +65,11 @@ public class LevelSpawnHandler : MonoBehaviour
             player.GetComponent<CharacterController>().enabled = true;
 
             playerStats.SetValuesOnSpawn();
+            guiTest.InitializePlayerReferences();
+            if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation")
+            {
+                weaponMenu.InitializePlayerWeaponMenu();
+            }
 
         }
 

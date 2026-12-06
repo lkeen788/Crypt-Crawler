@@ -14,6 +14,8 @@ public class SaveSystem
         //public PlayerInventoryData playerInventoryData;
         public PlayerStatsData playerStatsData;
         public DugeonLevelData dugeonLevelData;
+
+        public PlayerWepaonData wepaonData;
     }
 
     public static string SaveFileName()
@@ -36,6 +38,7 @@ public class SaveSystem
         {
             case "stats":
                 GameObject.FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>().Save(ref _saveData.playerStatsData);
+                GameObject.FindAnyObjectByType<PlayerAttackController>().GetComponent<PlayerAttackController>().Save(ref _saveData.wepaonData);
                 break;
             case "scene":
                 GameObject.FindAnyObjectByType<SceneTransitioner>().GetComponent<SceneTransitioner>().Save(ref _saveData.dugeonLevelData);
@@ -43,6 +46,7 @@ public class SaveSystem
             default:
                 GameObject.FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>().Save(ref _saveData.playerStatsData);
                 GameObject.FindAnyObjectByType<SceneTransitioner>().GetComponent<SceneTransitioner>().Save(ref _saveData.dugeonLevelData);
+                GameObject.FindAnyObjectByType<PlayerAttackController>().GetComponent<PlayerAttackController>().Save(ref _saveData.wepaonData);
                 break;
 
         }
@@ -65,6 +69,7 @@ public class SaveSystem
         //GameObject.FindAnyObjectByType<PlayerInventory>().GetComponent<PlayerInventory>().Load(_saveData.playerInventoryData);
         GameObject.FindAnyObjectByType<PlayerStats>().GetComponent<PlayerStats>().Load(_saveData.playerStatsData);
         GameObject.FindAnyObjectByType<SceneTransitioner>().GetComponent<SceneTransitioner>().Load(_saveData.dugeonLevelData);
+        GameObject.FindAnyObjectByType<PlayerAttackController>().GetComponent<PlayerAttackController>().Load(_saveData.wepaonData);
 
     }
 }

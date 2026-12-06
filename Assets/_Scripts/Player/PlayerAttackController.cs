@@ -339,5 +339,23 @@ public class PlayerAttackController : MonoBehaviour
     //     //Destroy(hitObject, 20);
     // }
 
+    public void Save(ref PlayerWepaonData data)
+    {
+        data.currentWeapon = currentWeapon;
 
+    }
+
+    public void Load(PlayerWepaonData data)
+    {
+        currentWeapon = data.currentWeapon;
+
+
+    }
+
+}
+
+[System.Serializable]
+public struct PlayerWepaonData
+{
+    public Weapon currentWeapon;
 }

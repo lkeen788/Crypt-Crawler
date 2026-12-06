@@ -7,6 +7,7 @@ using UnityEditor.Build.Content;
 
 public class GUITest : MonoBehaviour
 {
+    private GameObject player;
     [SerializeField] private PlayerStats playerStats;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private PlayerAttackController playerAttackController;
@@ -25,10 +26,16 @@ public class GUITest : MonoBehaviour
 
     void Awake()
     {
-        healthText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[0];
-        staminaText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[1];
-        attackDamageText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[3];
-        goldText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[2];
+        player = GameObject.FindGameObjectWithTag("Player");
+
+        if (player)
+        {
+            healthText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[0];
+            staminaText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[1];
+            attackDamageText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[3];
+            goldText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[2];
+        }
+
         
         // playerStats = GetComponent<PlayerStats>();
         // playerHealth = GetComponent<PlayerHealth>();
@@ -36,12 +43,22 @@ public class GUITest : MonoBehaviour
         // playerInventory = GetComponent<PlayerInventory>();
     }
 
+    public void InitializePlayerReferences()
+    {
+        healthText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[0];
+        staminaText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[1];
+        attackDamageText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[3];
+        goldText = GameObject.FindGameObjectWithTag("PlayerCanvas").GetComponentsInChildren<TextMeshProUGUI>()[2];
+    }
+
     private void OnEnable()
     {
+        
         playerHealth.OnPlayerHealthChanged += UpdateHealthUI;
         playerAttackController.OnStaminaChanged += UpdateStaminaUI;
         playerStats.OnAttackDamageChanged += UpdateAttackUI;
         playerStats.OnGoldChanged += UpdateGoldhUI;
+
     }
 
     private void OnDisable()

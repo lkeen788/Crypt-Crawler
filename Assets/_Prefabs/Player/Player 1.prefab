@@ -1788,7 +1788,7 @@ Transform:
   m_GameObject: {fileID: 6789135126550081886}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2031,7 +2031,7 @@ MonoBehaviour:
   playerVelocityX: 0
   playerVelocityZ: 0
   cam: {fileID: 9068840187516655474}
-  mouseSensitivity: 35
+  mouseSensitivity: 0.1064
   gamepadSensitivity: 0
   isLooting: 0
   playerInventory: {fileID: 0}
@@ -2089,19 +2089,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttackController
   _attackDistance: 2
-  _attackDelay: 0.4
-  attackSpeed: 1
-  attackDamage: 10
   _attackLayer:
     serializedVersion: 2
     m_Bits: 128
-  isAttacking: 0
-  _readyToAttack: 0
-  _attackCount: 0
   lastAttackedEnemy: {fileID: 0}
   weaponHolder: {fileID: 8676853606293258298}
   weapons: []
-  currentWeapon: {fileID: 0}
+  currentWeapon: {fileID: 387944484472837741}
   _shieldMeshRenderer: {fileID: 6897942386378577931}
   isBlocking: 0
   isBlockBroken: 0
@@ -2965,7 +2959,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3386942492671234122, guid: 144cf7b17522e8643b25e6c47273c9d2, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4544703013903931294, guid: 144cf7b17522e8643b25e6c47273c9d2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3190,17 +3184,32 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5610884078883986163, guid: 9fbe61d1f4bc091439f25f985dd189a5, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5610884078883986163, guid: 9fbe61d1f4bc091439f25f985dd189a5, type: 3}
       propertyPath: m_TagString
       value: Untagged
+      objectReference: {fileID: 0}
+    - target: {fileID: 6365672362390458665, guid: 9fbe61d1f4bc091439f25f985dd189a5, type: 3}
+      propertyPath: attackDistance
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fbe61d1f4bc091439f25f985dd189a5, type: 3}
+--- !u!114 &387944484472837741 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6365672362390458665, guid: 9fbe61d1f4bc091439f25f985dd189a5, type: 3}
+  m_PrefabInstance: {fileID: 6716318663518799684}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aee03d3d33f0d3e48a1e80ba4dff8c13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeWeapon
 --- !u!4 &1991476994678408973 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5086268201243115593, guid: 9fbe61d1f4bc091439f25f985dd189a5, type: 3}
