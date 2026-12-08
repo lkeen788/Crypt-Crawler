@@ -43,6 +43,8 @@ public class MeleeWeapon : Weapon
 
     private void SendAttackRaycast()
     {
+        float damageToDeal = weaponDamage;
+
         // reference the player controller fo rthe cam
         if(Physics.Raycast(playerController.cam.transform.position, playerController.cam.transform.forward, out RaycastHit hit, attackDistance, attackLayer))
         {
@@ -51,14 +53,14 @@ public class MeleeWeapon : Weapon
             if (hit.collider.CompareTag("Enemy"))
             {
                 Debug.Log("enemy hit detection success");
-                if(modifiersList.Count > 0)
+                if(weaponModList.Count > 0)
                 {
-                    foreach (ModiferBase modifier in modifiersList)
+                    foreach (ModifierBase mod in weaponModList)
                     {   
-                        modifier.OnHit(hit.collider.gameObject);
+                        damageToDeal = mod.OnHit(damageToDeal);
                     }
                 }
-                hit.collider.gameObject.GetComponent<Health>().Damage(weaponDamage);
+                hit.collider.gameObject.GetComponent<EnemyHealth>().Damage(damageToDeal);
             }
             
         }

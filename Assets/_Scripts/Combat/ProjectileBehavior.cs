@@ -35,7 +35,7 @@ public class ProjectileBehavior : MonoBehaviour
 
             Destroy(gameObject);
         }
-        else
+        else if(other.gameObject.layer != 8)
         {
             DebugHitName(other.name);
             Destroy(gameObject);

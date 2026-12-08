@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -5,6 +6,8 @@ public class ProjectileWeapon : Weapon
 {
     public GameObject projectile;
     public GameObject projectileOrigin;
+
+    public List<GameObject> extraProjectileOrigins = new();
 
 
 
@@ -15,6 +18,7 @@ public class ProjectileWeapon : Weapon
 
         readyToAttack = false;
         isAttacking = true;
+
 
         Invoke(nameof(ResetAttack), attackSpeed);
         Invoke(nameof(Shoot), attackDelay);
@@ -50,11 +54,14 @@ public class ProjectileWeapon : Weapon
 
     public void RegisterHit(Collider other)
     {
-        other.GetComponent<Health>().Damage(weaponDamage);
-        foreach (ModiferBase modifier in modifiersList)
+        float damageToDeal = weaponDamage;
+        
+        foreach (ModifierBase modifier in weaponModList)
         {
-            modifier.OnHit(other.gameObject);
+            damageToDeal = modifier.OnHit(damageToDeal);
         }
+
+        other.GetComponent<EnemyHealth>().Damage(damageToDeal);
     }
 
 }

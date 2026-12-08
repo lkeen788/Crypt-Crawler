@@ -20,7 +20,7 @@ public class FloatingHealth : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        enemyHealth = GetComponentInParent<Health>();
+        enemyHealth = GetComponentInParent<EnemyHealth>();
         textRectTransform = GetComponent<RectTransform>();
         hoverText = GetComponent<TextMeshProUGUI>();
         hoverText.enabled = true;
