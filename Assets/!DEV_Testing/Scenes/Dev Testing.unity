@@ -4325,6 +4325,10 @@ PrefabInstance:
       propertyPath: mouseSensitivity
       value: 0.1256
       objectReference: {fileID: 0}
+    - target: {fileID: 6808754590871970660, guid: 8ab392779325ed942bbee262f39624bb, type: 3}
+      propertyPath: gamepadSensitivity
+      value: 0.02
+      objectReference: {fileID: 0}
     - target: {fileID: 6897942386378577931, guid: 8ab392779325ed942bbee262f39624bb, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -5145,6 +5149,14 @@ PrefabInstance:
     - target: {fileID: 3189142695266857210, guid: 27d83553482a3fb44adc6f271749a594, type: 3}
       propertyPath: m_Name
       value: WeaponChest
+      objectReference: {fileID: 0}
+    - target: {fileID: 7240052007890125500, guid: 27d83553482a3fb44adc6f271749a594, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8423114822472801039, guid: 27d83553482a3fb44adc6f271749a594, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8720993878241658625, guid: 27d83553482a3fb44adc6f271749a594, type: 3}
       propertyPath: m_Pivot.x

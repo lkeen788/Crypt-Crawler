@@ -22,13 +22,8 @@ public class PlayerAttackController : MonoBehaviour
     //  ---------------  //
     [Header("Attack Behavior")]
     [SerializeField] private float _attackDistance;
-    //[SerializeField] private float _attackDelay = 0.4f;
-    //public float attackSpeed;
-    //public float attackDamage;
+
     [SerializeField] private LayerMask _attackLayer;
-    //public bool isAttacking;
-    //[SerializeField] private bool _readyToAttack;
-    //[SerializeField] private int _attackCount;
     public GameObject lastAttackedEnemy;
 
     //weapon reference
@@ -79,11 +74,6 @@ public class PlayerAttackController : MonoBehaviour
     {
         playerController = GetComponent<PlayerController>();
 
-        // Attacking Setup
-        // attackDamage = playerStats.AttackCurrent;
-        // isAttacking = false;
-        // _readyToAttack = true;
-
         //Stamina
         baseStamina = playerStats.MaxStamina;
         currentStamina = baseStamina;
@@ -107,13 +97,13 @@ public class PlayerAttackController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //Repeat Inputs
-        if (playerController.input.Attack.IsPressed())
-        {
-            //LightAttack();
-            PerformAttack();
+        //Repeat Inputs // TODO: delete this unused code? 
+        //if (playerController.input.Attack.IsPressed())
+        //{
+        //    //LightAttack();
+        //    PerformAttack();
 
-        }
+        //}
 
         // Blocking
 
@@ -155,9 +145,12 @@ public class PlayerAttackController : MonoBehaviour
         }
     }
 
+    public Boolean attackInQueue = false;
+
     public void PerformAttack()
     {
         currentWeapon.GetComponent<Weapon>().MainAttack();
+        Debug.Log("performed attack");
     }
 
     public void OnWeaponSwitched(int weaponId)

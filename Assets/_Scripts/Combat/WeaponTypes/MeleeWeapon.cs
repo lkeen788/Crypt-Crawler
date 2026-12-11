@@ -1,5 +1,7 @@
 using SmallHedge.SoundManager;
+using System;
 using UnityEngine;
+using UnityEngine.InputSystem.LowLevel;
 
 public class MeleeWeapon : Weapon
 {
@@ -7,33 +9,49 @@ public class MeleeWeapon : Weapon
     //public float attackRange;
     public float attackDistance;
 
+    public const string SLASH_BEGIN_L2R = "SlashBeginLeftToRight";
+    public const string SLASH_BEGIN_R2L = "SlashBeginRightToLeft";
+
 
     public override void MainAttack()
     {
         Debug.Log("Main attack firing");
-        if(!readyToAttack || isAttacking) return;
+        if (isAttacking)
+        {
+            attackInQueue = true;
+            Debug.Log("not ready or attack or isAttacking. returning from MainAttack function.");
+            return;
+        }
+        else
+        {
+            StartAttackSequence();
+        }
+    }
 
-        readyToAttack = false;
-        isAttacking = true;
-
-        Invoke(nameof(ResetAttack), attackSpeed);
+    public override void DoDamageAndSound()
+    {
         Invoke(nameof(SendAttackRaycast), attackDelay);
 
         float rndPitch = UnityEngine.Random.Range(0.9f, 1.1f);
         SoundManager.PlaySound(SoundType.ATTACKSWING, playerAudioSource, 0.5f, rndPitch, false);
+    }
 
-        // vary the attack animations kinda like a combo system
-        if(attackCount == 0)
+    public override void StartAttackSequence()
+    {
+        isAttacking = true;
+
+        DoDamageAndSound();
+
+        if (attackCount == 0)
         {
-            playerController.ChangeAnimationState(ATTACK1);
-            attackCount++;
+            playerController.ChangeAnimationState(SLASH_BEGIN_L2R, 0.05f);
+            attackCount = 1;
         }
         else
         {
-            playerController.ChangeAnimationState(ATTACK2);
+            playerController.ChangeAnimationState(SLASH_BEGIN_R2L, 0.05f);
             attackCount = 0;
         }
-
     }
 
     public override void SecondaryAttack()
