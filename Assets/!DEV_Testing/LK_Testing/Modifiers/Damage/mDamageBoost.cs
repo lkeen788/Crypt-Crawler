@@ -6,6 +6,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "mDamageBoost", menuName = "Modifiers/mDamageBoost")]
 public class DamageBoost : ModifierBase
 {
+    [SerializeField] private int currentFloor;
+
     [SerializeField] private float extraDamage;
 
 

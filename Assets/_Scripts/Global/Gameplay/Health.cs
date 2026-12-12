@@ -7,8 +7,8 @@ using UnityEngine.SceneManagement;
 public class Health : MonoBehaviour, IDamageable
 {
     //gameboject will need to start with base health and update its current health
-    public float baseHealth;
-    public float currentHealth;
+    public float BaseHealth { get; set; }
+    public float CurrentHealth { get; set; }
 
     //public event Action<float,float> OnPlayerHealthChanged;
 
@@ -26,15 +26,15 @@ public class Health : MonoBehaviour, IDamageable
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected virtual void Start()
     {
-        baseHealth = 100f;
-        currentHealth = baseHealth;
+        BaseHealth = 100f;
+        CurrentHealth = BaseHealth;
     }
     
 
     // Update is called once per frame
     protected virtual void Update()
     {
-        if(currentHealth <= 0)
+        if(CurrentHealth <= 0)
         {
             Die();
         }
@@ -42,14 +42,14 @@ public class Health : MonoBehaviour, IDamageable
 
     public virtual void Damage(float amount)
     {
-        if(currentHealth > 0)
+        if(CurrentHealth > 0)
         {
-            currentHealth = currentHealth - amount;
+            CurrentHealth = CurrentHealth - amount;
         }
     }
 
 
-    protected virtual void Die()
+    public virtual void Die()
     {
         Destroy(gameObject);  
     }

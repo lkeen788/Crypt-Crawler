@@ -22,9 +22,9 @@ public class PlayerHealth : Health
         // playerStats = GetComponent<PlayerStats>();
         // playerController = GetComponent<PlayerController>();
         // playerAttCon = GetComponent<PlayerAttackController>();
-        baseHealth = playerStats.MaxHealth;
+        BaseHealth = playerStats.MaxHealth;
 
-        OnPlayerHealthChanged?.Invoke(currentHealth, playerStats.MaxHealth);
+        OnPlayerHealthChanged?.Invoke(CurrentHealth, playerStats.MaxHealth);
 
         if(SceneManager.GetActiveScene().name != "Dev Testing")
         {
@@ -38,14 +38,14 @@ public class PlayerHealth : Health
     {
         base.Update();
 
-        if(currentHealth < baseHealth)
+        if(CurrentHealth < BaseHealth)
         {
-            OnPlayerHealthChanged?.Invoke(currentHealth, playerStats.MaxHealth);
-            currentHealth += baseHealth * healthRegenRate * Time.deltaTime;
+            OnPlayerHealthChanged?.Invoke(CurrentHealth, playerStats.MaxHealth);
+            CurrentHealth += BaseHealth * healthRegenRate * Time.deltaTime;
             //Debug.Log("Health now at: " + currentHealth);
 
             //keep health form going above max and below 0f
-            currentHealth = Mathf.Clamp(currentHealth, 0f, baseHealth);
+            CurrentHealth = Mathf.Clamp(CurrentHealth, 0f, BaseHealth);
         }
     }
 
@@ -65,11 +65,11 @@ public class PlayerHealth : Health
     private void UpdateHealth(float current, float max)
     {
 
-        baseHealth = max;
+        BaseHealth = max;
         Debug.Log("PLayer Health - base health = " + max);
-        currentHealth = current;
+        CurrentHealth = current;
         Debug.Log("PLayer Health - current health = " + current);
-        OnPlayerHealthChanged?.Invoke(currentHealth, baseHealth);
+        OnPlayerHealthChanged?.Invoke(CurrentHealth, BaseHealth);
         Debug.Log("PLayer Health - Invoke On player health changed");
 
     }
@@ -81,13 +81,13 @@ public class PlayerHealth : Health
             {
                 if(!playerAttCon.isBlocking)
                 {
-                    currentHealth = Mathf.Clamp(currentHealth - amount, 0, playerStats.MaxHealth);
-                    OnPlayerHealthChanged?.Invoke(currentHealth, playerStats.MaxHealth);
+                    CurrentHealth = Mathf.Clamp(CurrentHealth - amount, 0, playerStats.MaxHealth);
+                    OnPlayerHealthChanged?.Invoke(CurrentHealth, playerStats.MaxHealth);
                 }
             }
     }
 
-    protected override void Die()
+    public override void Die()
     {
         base.Die();
         sceneTransitioner.StartTransition("BaseCamp");

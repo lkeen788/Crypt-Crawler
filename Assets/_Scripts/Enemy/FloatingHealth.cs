@@ -30,7 +30,7 @@ public class FloatingHealth : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        hoverText.text = enemyHealth.currentHealth + " / " + enemyHealth.baseHealth;
+        hoverText.text = enemyHealth.CurrentHealth + " / " + enemyHealth.BaseHealth;
         DisplayFloatingHealth();
     }
 

@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Scenes/SafeZone.unity
     guid: f45e1b131399d7e49be3477f0b92f142
+  - enabled: 1
+    path: Assets/!DEV_Testing/LK_Testing/Scenes/LK Dungeon Generation.unity
+    guid: 9a7c7cc76ab84414a94f4c5c16991851
+  - enabled: 1
+    path: Assets/!DEV_Testing/LK_Testing/Scenes/LK_Dev Testing scene.unity
+    guid: 74facf334a055c24da0c000f70f89d14
+  - enabled: 1
+    path: Assets/!DEV_Testing/LK_Testing/Scenes/LK  Level Design Test.unity
+    guid: fbd7a885f7fe3df4ca11c5e4120fdfbf
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

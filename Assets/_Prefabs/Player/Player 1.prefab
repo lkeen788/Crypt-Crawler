@@ -2112,8 +2112,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c74bcccb69d337e4ca1f2c598da4fed3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  baseHealth: 0
-  currentHealth: 0
   healthRegenRate: 0.007
   combatHealthRegenRate: 0.0049
   playerController: {fileID: 6808754590871970660}

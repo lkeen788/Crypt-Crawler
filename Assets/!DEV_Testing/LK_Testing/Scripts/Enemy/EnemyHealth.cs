@@ -19,7 +19,7 @@ public class EnemyHealth : Health
         base.Damage(amount);
     }
 
-    protected override void Die()
+    public override void Die()
     {
         base.Die();
     }
