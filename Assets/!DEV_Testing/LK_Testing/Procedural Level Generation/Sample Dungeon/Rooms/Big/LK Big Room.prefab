@@ -4304,7 +4304,7 @@ PrefabInstance:
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: overrideDeadEnd
       value: 
-      objectReference: {fileID: 3861150858600122247, guid: 267eccccc9a863348b776445540932d3, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: chanceToGenerateFromDifferentGroups
       value: 50
@@ -4962,7 +4962,7 @@ PrefabInstance:
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: overrideDeadEnd
       value: 
-      objectReference: {fileID: 3861150858600122247, guid: 267eccccc9a863348b776445540932d3, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: chanceToGenerateFromDifferentGroups
       value: 50
@@ -6258,7 +6258,7 @@ PrefabInstance:
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: overrideDeadEnd
       value: 
-      objectReference: {fileID: 3861150858600122247, guid: 267eccccc9a863348b776445540932d3, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: chanceToGenerateFromDifferentGroups
       value: 50
@@ -6724,7 +6724,7 @@ PrefabInstance:
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: overrideDeadEnd
       value: 
-      objectReference: {fileID: 3861150858600122247, guid: 267eccccc9a863348b776445540932d3, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 2872674768781030035, guid: e9f1e492077aa474c9624d21611f4a4b, type: 3}
       propertyPath: chanceToGenerateFromDifferentGroups
       value: 50
