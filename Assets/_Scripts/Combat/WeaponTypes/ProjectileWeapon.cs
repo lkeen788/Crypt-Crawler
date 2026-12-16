@@ -10,13 +10,25 @@ public class ProjectileWeapon : Weapon
     public List<GameObject> extraProjectileOrigins = new();
 
 
+    public override void StartAttackSequence()
+    {
+        // TODO
+        MainAttack();
+    }
+
+    public override void DoDamageAndSound()
+    {
+        throw new System.NotImplementedException();
+    }
 
     public override void MainAttack()
     {
         //instantiate projectile on a cooldown
-        if(!readyToAttack || isAttacking) return;
+        if (isAttacking)
+        {
+            return;
+        }
 
-        readyToAttack = false;
         isAttacking = true;
 
 

@@ -78,17 +78,25 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    // Update is called once per frame
+    // Add constants for your slash states at the top of your Animations section
+    public const string IDLE = "Idle";
+    public const string WALK = "Walk";
+    public const string SLASH_BEGIN_L2R = "SlashBeginLeftToRight";
+    public const string SLASH_L2R = "SlashLeftToRight";
+    public const string SLASH_END_L2R = "SlashEndLeftToRight";
+    public const string SLASH_BEGIN_R2L = "SlashBeginRightToLeft";
+    public const string SLASH_R2L = "SlashRightToLeft";
+    public const string SLASH_END_R2L = "SlashEndRightToLeft";
+
+    string currentAnimationState;
+
     void Update()
     {
-
         isGrounded = controller.isGrounded;
 
+        // Note: Fixed typo where playerVelocityX was assigned twice
         playerVelocityX = controller.velocity.x;
-        playerVelocityX = controller.velocity.z;
-
-
-
+        playerVelocityZ = controller.velocity.z;
 
         SetAnimations();
     }
@@ -114,20 +122,11 @@ public class PlayerController : MonoBehaviour
 
         controller.Move(transform.TransformDirection(moveDirection) * currentMovementSpeed * Time.deltaTime);
         _PlayerVelocity.y += gravity * Time.deltaTime;
-        if(isGrounded && _PlayerVelocity.y < 0)
+        if (isGrounded && _PlayerVelocity.y < 0)
             _PlayerVelocity.y = -2f;
         controller.Move(_PlayerVelocity * Time.deltaTime);
-        if(!attackController.currentWeapon.isAttacking)
-        {
-            if(playerVelocityX != 0 || playerVelocityZ != 0)
-            {
-                ChangeAnimationState(WALK);
-            }
-            else
-            {
-                ChangeAnimationState(IDLE);
-            }
-        }
+
+        // Removed duplicate ChangeAnimationState calls here so SetAnimations() in Update() owns all animation logic
     }
 
     void LookInput(Vector2 inputVec)
@@ -197,38 +196,125 @@ public class PlayerController : MonoBehaviour
         input.Block.started += ctx => attackController.Blocking();    
     }
 
-    //  ---------- //
-    //  Animations //
-    //  ---------- //
-    public const string IDLE = "Idle";
-    public const string WALK = "Walk";
+    private bool IsAnimationFinished(string stateName)
+    {
+        if (animator.IsInTransition(0)) return false;
 
-    string currentAnimationState;
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        return stateInfo.IsName(stateName) && stateInfo.normalizedTime >= 1f;
+    }
+
 
     private void SetAnimations()
     {
-        //if PLayer is not attacking
-        if (!attackController.currentWeapon.isAttacking)
+        // Left-to-Right Chain
+        if (currentAnimationState == SLASH_BEGIN_L2R)
         {
-            if(_PlayerVelocity.x == 0 && _PlayerVelocity.z == 0)
+            if (IsAnimationFinished(SLASH_BEGIN_L2R))
             {
-                ChangeAnimationState(IDLE);
+                ChangeAnimationState(SLASH_L2R, 0.05f);
             }
-            else
+            return;
+        }
+        else if (currentAnimationState == SLASH_L2R)
+        {
+            if (IsAnimationFinished(SLASH_L2R))
             {
-                ChangeAnimationState(WALK);                
+                // If player buffered another attack, chain immediately into R2L
+                if (attackController.currentWeapon.attackInQueue)
+                {
+                    attackController.currentWeapon.attackInQueue = false;
+                    attackController.currentWeapon.DoDamageAndSound();
+                    ChangeAnimationState(SLASH_R2L, 0.05f);
+                }
+                else
+                {
+                    ChangeAnimationState(SLASH_END_L2R, 0.05f);
+                }
             }
-        }    
+            return;
+        }
+        else if (currentAnimationState == SLASH_END_L2R)
+        {
+            if (IsAnimationFinished(SLASH_END_L2R))
+            {
+                Debug.Log("Animation finished: l2r");
+                attackController.currentWeapon.ResetAttack();
+                if (Mathf.Abs(playerVelocityX) > 0.01f || Mathf.Abs(playerVelocityZ) > 0.01f)
+                {
+                    ChangeAnimationState(WALK);
+                }
+                else
+                {
+                    ChangeAnimationState(IDLE);
+                }
+            }
+            return;
+        }
+
+        // Right-to-Left Chain
+        else if (currentAnimationState == SLASH_BEGIN_R2L)
+        {
+            if (IsAnimationFinished(SLASH_BEGIN_R2L))
+            {
+                ChangeAnimationState(SLASH_R2L, 0.05f);
+            }
+            return;
+        }
+        else if (currentAnimationState == SLASH_R2L)
+        {
+            if (IsAnimationFinished(SLASH_R2L))
+            {
+                // If player buffered another attack, chain immediately into L2R
+                if (attackController.currentWeapon.attackInQueue)
+                {
+                    attackController.currentWeapon.attackInQueue = false;
+                    attackController.currentWeapon.DoDamageAndSound();
+                    ChangeAnimationState(SLASH_L2R, 0.05f);
+                }
+                else
+                {
+                    ChangeAnimationState(SLASH_END_R2L, 0.05f);
+                }
+            }
+            return;
+        }
+        else if (currentAnimationState == SLASH_END_R2L)
+        {
+            if (IsAnimationFinished(SLASH_END_R2L))
+            {
+                Debug.Log("Animation finished: r2l");
+                attackController.currentWeapon.ResetAttack();
+                if (Mathf.Abs(playerVelocityX) > 0.01f || Mathf.Abs(playerVelocityZ) > 0.01f)
+                {
+                    ChangeAnimationState(WALK);
+                }
+                else
+                {
+                    ChangeAnimationState(IDLE);
+                }
+            }
+            return;
+        }
     }
 
-    public void ChangeAnimationState(string newState)
+    public void ChangeAnimationState(string newState, float transitionDuration = 0.1f)
     {
-        Debug.Log("New animation state: " + newState);
-        //Stop the same animation from interupting with self
-        if(currentAnimationState == newState) return;
+        if (newState != IDLE)
+        {
+            Debug.Log("New animation state: " + newState);
+        }
 
-        //Play the animation
+        // Stop the same animation from interrupting itself
+        if (currentAnimationState == newState) return;
+
         currentAnimationState = newState;
-        animator.CrossFadeInFixedTime(currentAnimationState, 0.2f);
+        animator.CrossFadeInFixedTime(currentAnimationState, transitionDuration, 0, 0f);
     }
+
+    public string GetAnimationState()
+    {
+        return currentAnimationState;
+    }
+
 }
