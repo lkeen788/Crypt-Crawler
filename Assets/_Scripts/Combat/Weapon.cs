@@ -18,7 +18,8 @@ public abstract  class Weapon : MonoBehaviour
     public LayerMask attackLayer;
 
     [Header("Modifiers")]
-    public List<ModiferBase> modifiersList = new List<ModiferBase>();
+    [SerializeReference]
+    public List<ModifierBase> weaponModList = new();
 
     //player hookups
     public PlayerController playerController;

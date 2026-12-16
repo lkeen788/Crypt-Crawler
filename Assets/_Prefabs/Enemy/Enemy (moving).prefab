@@ -115,10 +115,10 @@ GameObject:
   - component: {fileID: 6572478103827831726}
   - component: {fileID: 4861101151073906800}
   - component: {fileID: 3840646520394704645}
-  - component: {fileID: 1170690951642255472}
   - component: {fileID: 1893631060928889960}
   - component: {fileID: 3138924882760582045}
   - component: {fileID: 8344873871429589959}
+  - component: {fileID: 5806535002731158383}
   m_Layer: 7
   m_Name: Enemy (moving)
   m_TagString: Enemy
@@ -224,22 +224,6 @@ CapsuleCollider:
   m_Height: 2.3
   m_Direction: 1
   m_Center: {x: 0, y: 0.15, z: 0}
---- !u!114 &1170690951642255472
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5426999240082902820}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cf2cfe522a1353f4093a5b9bd9aaddaa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Health
-  baseHealth: 25
-  currentHealth: 0
-  healthRegenRate: 0
-  combatHealthRegenRate: 0
 --- !u!114 &1893631060928889960
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -358,6 +342,22 @@ MonoBehaviour:
   detectionMask:
     serializedVersion: 2
     m_Bits: 64
+--- !u!114 &5806535002731158383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426999240082902820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bacf467989b85a84c8553c66d9a27812, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  baseHealth: 25
+  currentHealth: 0
+  healthRegenRate: 0
+  combatHealthRegenRate: 0
 --- !u!1 &5514521414766484826
 GameObject:
   m_ObjectHideFlags: 0
@@ -515,6 +515,7 @@ MonoBehaviour:
   player: {fileID: 0}
   enemy: {fileID: 0}
   enemyHealth: {fileID: 0}
+  flashMat: {fileID: 0}
 --- !u!1 &6289423669838406928
 GameObject:
   m_ObjectHideFlags: 0

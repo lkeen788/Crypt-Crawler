@@ -34,7 +34,7 @@ public class PlayerStats : MonoBehaviour
         AttackCurrent = baseStats.attackDamage;
         OnAttackDamageChanged?.Invoke(AttackCurrent);
         GoldCurrent = baseStats.goldCollected;
-        OnGoldChanged?.Invoke(GoldCurrent);
+        OnGoldChanged?.Invoke(0);
 
         if(SceneManager.GetActiveScene().name == "SafeZone" || SceneManager.GetActiveScene().name.Contains("Dev Testing"))
         {

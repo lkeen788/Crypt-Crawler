@@ -30,7 +30,7 @@ public class LevelSpawnHandler : MonoBehaviour
         spawnPoint = instantiateSpawnPoint.spawnObject;
         //weaponMenu = GameObject.FindAnyObjectByType<WeaponMenuHandler>().GetComponent<WeaponMenuHandler>();
 
-        if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation")
+        if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation" && SceneManager.GetActiveScene().name != "LK Dungeon Generation")
         {
             weaponMenu = GameObject.FindAnyObjectByType<WeaponMenuHandler>().GetComponent<WeaponMenuHandler>();
             SpawnPlayer();
@@ -66,7 +66,7 @@ public class LevelSpawnHandler : MonoBehaviour
 
             playerStats.SetValuesOnSpawn();
             guiTest.InitializePlayerReferences();
-            if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation")
+            if(SceneManager.GetActiveScene().name != "Sample Dungeon Generation" && SceneManager.GetActiveScene().name != "LK Dungeon Generation")
             {
                 weaponMenu.InitializePlayerWeaponMenu();
             }

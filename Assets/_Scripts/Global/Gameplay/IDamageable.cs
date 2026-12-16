@@ -2,5 +2,10 @@ using UnityEngine;
 
 public interface IDamageable
 {
-    void Damage(float amount);
+    public void Damage(float damageAmount);
+    public void Die();
+
+    public float BaseHealth { get; set; }
+
+    public float CurrentHealth { get; set;}
 }
