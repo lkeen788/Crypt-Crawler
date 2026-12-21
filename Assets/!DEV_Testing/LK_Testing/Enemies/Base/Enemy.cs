@@ -19,6 +19,10 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMovable, ITriggerCheckabl
     public EnemyAttackState AttackState { get; set; }
     public bool IsAggroed { get; set; }
     public bool IsWithinStrikingDistance { get; set; }
+    
+    // for debugging states
+    [SerializeField] private MeshRenderer debugMeshRenderer;
+    public MeshRenderer DebugMeshRenderer => debugMeshRenderer;
     #endregion
 
     #region Idle Variables
@@ -45,6 +49,9 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMovable, ITriggerCheckabl
         IdleState = new EnemyIdleState(this, StateMachine);
         ChaseState = new EnemyChaseState(this, StateMachine);
         AttackState = new EnemyAttackState(this, StateMachine);
+
+        if (!debugMeshRenderer)
+            debugMeshRenderer = GetComponentInChildren<MeshRenderer>();
     }
 
 
