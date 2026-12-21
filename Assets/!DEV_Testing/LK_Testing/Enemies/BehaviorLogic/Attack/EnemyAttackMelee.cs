@@ -47,17 +47,17 @@ public class EnemyAttackMelee : EnemyAttackSOBase
 
         if(Vector3.Distance(playerTransform.position, enemy.transform.position) > _distanceToCountExit)
         {
-            _exitTimer += Time.deltaTime;
+            //_exitTimer += Time.deltaTime;
 
-            if(_exitTimer > _timeTillExit)
-            {
+            //if(_exitTimer > _timeTillExit)
+            //{
                 enemy.StateMachine.ChangeState(enemy.ChaseState);
-            }
+            //}
         }
-        else
-        {
-            _exitTimer = 0f;
-        }
+        //else
+        //{
+        //    _exitTimer = 0f;
+        //}
 
 
         _timer += Time.deltaTime;
