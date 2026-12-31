@@ -38,17 +38,20 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMovable, ITriggerCheckabl
     public EnemyAttackSOBase EnemyAttackBaseInstance { get; set; }
     #endregion
 
-    private void Awake()
+    protected virtual void Awake()
     {
-        EnemyIdleBaseInstance = Instantiate(EnemyIdleBase);
-        EnemyChaseBaseInstance = Instantiate(EnemyChaseBase);
-        EnemyAttackBaseInstance = Instantiate(EnemyAttackBase);
+        if (EnemyIdleBase != null && EnemyChaseBase != null && EnemyAttackBase != null)
+        {
+            EnemyIdleBaseInstance = Instantiate(EnemyIdleBase);
+            EnemyChaseBaseInstance = Instantiate(EnemyChaseBase);
+            EnemyAttackBaseInstance = Instantiate(EnemyAttackBase);
 
-        StateMachine = new EnemyStateMachine();
+            StateMachine = new EnemyStateMachine();
 
-        IdleState = new EnemyIdleState(this, StateMachine);
-        ChaseState = new EnemyChaseState(this, StateMachine);
-        AttackState = new EnemyAttackState(this, StateMachine);
+            IdleState = new EnemyIdleState(this, StateMachine);
+            ChaseState = new EnemyChaseState(this, StateMachine);
+            AttackState = new EnemyAttackState(this, StateMachine);
+        }
 
         if (!debugMeshRenderer)
             debugMeshRenderer = GetComponentInChildren<MeshRenderer>();
@@ -56,30 +59,39 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMovable, ITriggerCheckabl
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected virtual void Start()
     {
         CurrentHealth = BaseHealth;
 
         RB = GetComponent<Rigidbody>();
 
-        EnemyIdleBaseInstance.Initialize(gameObject, this);
-        EnemyChaseBaseInstance.Initialize(gameObject, this);
-        EnemyAttackBaseInstance.Initialize(gameObject, this);
+        if (EnemyIdleBaseInstance != null && EnemyChaseBaseInstance != null && EnemyAttackBaseInstance != null)
+        {
+            EnemyIdleBaseInstance.Initialize(gameObject, this);
+            EnemyChaseBaseInstance.Initialize(gameObject, this);
+            EnemyAttackBaseInstance.Initialize(gameObject, this);
 
-        //navMeshAgent = GetComponent<NavMeshAgent>();
+            //navMeshAgent = GetComponent<NavMeshAgent>();
 
-        StateMachine.Initialize(IdleState);
+            StateMachine.Initialize(IdleState);
+        }
     }
 
     // Update is called once per frame
-    void Update()
+    protected virtual void Update()
     {
-        StateMachine.CurrentEnemyState.FrameUpdate();
+        if (StateMachine != null)
+        {
+            StateMachine.CurrentEnemyState.FrameUpdate();
+        }
     }
 
-    private void FixedUpdate()
+    protected virtual void FixedUpdate()
     {
-        StateMachine.CurrentEnemyState.PhysicsUpdate();
+        if (StateMachine != null)
+        {
+            StateMachine.CurrentEnemyState.PhysicsUpdate();
+        }
     }
 
     #region Health / Die Funcs
