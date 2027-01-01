@@ -1,4 +1,6 @@
+using System;
 using Unity.Behavior;
+using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.AI;
@@ -10,6 +12,7 @@ public class MageEnemy : Enemy
     [SerializeField] private float castRange = 12f;
     [SerializeField] private float minAttackRange = 3f;
     [SerializeField] private float castCooldown = 2f;
+    [SerializeField] private float turnSpeed = 360f; // Add turn speed in degrees/sec
 
     [Header("Spell Casting")]
     [SerializeField] private GameObject projectilePrefab;
@@ -19,6 +22,7 @@ public class MageEnemy : Enemy
     private BehaviorGraphAgent behaviorAgent;
 
     private AttackRangeZone currentRangeZone = AttackRangeZone.OutOfRange;
+    private AttackRangeZone lastAttackRangeZone;
     private bool lastAggroState;
 
     private float retreatDistance;
@@ -39,7 +43,8 @@ public class MageEnemy : Enemy
         SyncAggroState(forceSync: true);
         if (IsAggroed)
         {
-            UpdateAndSyncRangeZone(forceSync: true);
+            UpdateAndSyncAttackRangeZone(forceSync: true);
+            HandleLookAtPlayer();
         }
     }
 
@@ -48,7 +53,8 @@ public class MageEnemy : Enemy
         SyncAggroState();
         if (IsAggroed)
         {
-            UpdateAndSyncRangeZone(forceSync: true);
+            UpdateAndSyncAttackRangeZone(forceSync: true);
+            HandleLookAtPlayer();
         }
     }
 
@@ -61,12 +67,13 @@ public class MageEnemy : Enemy
         }
     }
 
-    private void UpdateAndSyncRangeZone(bool forceSync = false)
+    private void UpdateAndSyncAttackRangeZone(bool forceSync = false)
     {
         if (behaviorAgent == null) return;
 
         // Fetch the Target GameObject from the Blackboard
-        if (!behaviorAgent.GetVariable("Target", out BlackboardVariable<GameObject> targetVar) || targetVar.Value == null)
+        bool getTargetVarResult = behaviorAgent.GetVariable("Target", out BlackboardVariable<GameObject> targetVar);
+        if (!getTargetVarResult || targetVar.Value == null)
         {
             Debug.LogWarning($"{name}: There is no Target assigned on the Blackboard!", this);
             return;
@@ -74,29 +81,70 @@ public class MageEnemy : Enemy
 
         Vector3 targetPos = targetVar.Value.transform.position;
 
-        UpdateRetreatPosition(targetPos);
-        float distanceToTarget = Vector3.Distance(transform.position, targetPos);
-        AttackRangeZone newZone = CalculateRangeZone(distanceToTarget);
+        //if (targetIsTooCloseOrFar(targetPos))
+        //{
+            UpdateRetreatPosition(targetPos);
+        //}
 
-        // 2. Push AttackRangeZone to the Blackboard whenever the zone changes
-        if (forceSync || newZone != currentRangeZone)
+        UpdateAttackRangeZone(targetPos, forceSync);
+    }
+
+    /*
+     * decide if the enemy should move to the next position for a ranged attack
+     */
+    private bool targetIsTooCloseOrFar(Vector3 targetPos)
+    {
+        bool getRangeZoneVarResult = behaviorAgent.GetVariable("currentAttackRangeZone", out BlackboardVariable<AttackRangeZone> currentRangeZone);
+        if (!getRangeZoneVarResult || currentRangeZone == null)
         {
-            currentRangeZone = newZone;
-            behaviorAgent.SetVariableValue("AttackRangeZone", currentRangeZone);
+            // TODO: assert false throw crash
+            Debug.LogWarning($"{name}: There is no Target assigned on the Blackboard!", this);
+            return false;
+        }
+
+        if (lastAttackRangeZone != AttackRangeZone.CloserThanMinAttackRange && currentRangeZone == AttackRangeZone.CloserThanMinAttackRange)
+        {
+            return true;
+        }
+        else if (lastAttackRangeZone != AttackRangeZone.OutOfRange && currentRangeZone == AttackRangeZone.OutOfRange)
+        {
+            return true;
+        } else
+        {
+            return false;
         }
     }
 
-    private AttackRangeZone CalculateRangeZone(float distance)
+    /*
+     * update the zone that the enemy is in in relation to the target
+     */
+    private void UpdateAttackRangeZone(Vector3 targetPos, bool forceSync = false)
     {
-        if (distance > castRange)
+        float distanceToTarget = Vector3.Distance(transform.position, targetPos);
+        AttackRangeZone newZone = CalculateRangeZone(distanceToTarget);
+
+        if (newZone != currentRangeZone)
+        {
+            Debug.Log("newZone (new attack range zone): " + newZone);
+        }
+
+        // TODO: have the behavior agent variables be in constants
+        currentRangeZone = newZone;
+        behaviorAgent.SetVariableValue("currentAttackRangeZone", currentRangeZone);
+        lastAttackRangeZone = newZone;
+    }
+
+    private AttackRangeZone CalculateRangeZone(float distanceToTarget)
+    {
+        if (distanceToTarget > castRange)
         {
             return AttackRangeZone.OutOfRange;
         }
-        else if (distance > retreatDistance)
+        else if (distanceToTarget > retreatDistance)
         {
             return AttackRangeZone.InLongDistanceAttackRangeFar;
         }
-        else if (distance > minAttackRange)
+        else if (distanceToTarget > minAttackRange)
         {
             return AttackRangeZone.InLongDistanceAttackRangeClose;
         }
@@ -157,13 +205,35 @@ public class MageEnemy : Enemy
         return Vector3.Distance(transform.position, target.position) <= castRange;
     }
 
-    // Optional: Visualize the range thresholds in the Scene view
-    private void OnDrawGizmosSelected()
+    private void HandleLookAtPlayer()
     {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, castRange);
+        if (behaviorAgent == null) return;
 
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, minAttackRange);
+        // Read IsRetreating from the Blackboard (defaults to false if not found)
+        bool isRetreating = false;
+        if (behaviorAgent.GetVariable("IsRetreating", out BlackboardVariable<bool> isRetreatingVar))
+        {
+            isRetreating = isRetreatingVar.Value;
+        }
+
+        // Only look at the player when aggroed and NOT retreating
+        if (IsAggroed && !isRetreating)
+        {
+            if (behaviorAgent.GetVariable("Target", out BlackboardVariable<GameObject> targetVar) && targetVar.Value != null)
+            {
+                Vector3 direction = targetVar.Value.transform.position - transform.position;
+                direction.y = 0f; // Keep rotation horizontal
+
+                if (direction.sqrMagnitude > 0.001f)
+                {
+                    Quaternion targetRotation = Quaternion.LookRotation(direction);
+                    transform.rotation = Quaternion.RotateTowards(
+                        transform.rotation,
+                        targetRotation,
+                        turnSpeed * Time.deltaTime
+                    );
+                }
+            }
+        }
     }
 }
