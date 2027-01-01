@@ -20,7 +20,7 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMovable, ITriggerCheckabl
     public bool IsAggroed { get; set; }
     public bool IsWithinStrikingDistance { get; set; }
     
-    // for debugging states
+    // for debugging state machine states
     [SerializeField] private MeshRenderer debugMeshRenderer;
     public MeshRenderer DebugMeshRenderer => debugMeshRenderer;
     #endregion
@@ -51,6 +51,9 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMovable, ITriggerCheckabl
             IdleState = new EnemyIdleState(this, StateMachine);
             ChaseState = new EnemyChaseState(this, StateMachine);
             AttackState = new EnemyAttackState(this, StateMachine);
+        } else
+        {
+            Debug.Log("There are not state machine state instances assigned.");
         }
 
         if (!debugMeshRenderer)

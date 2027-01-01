@@ -1,5 +1,9 @@
 using UnityEditor;
 
+
+/*
+ * this class and EnemyDebugConfig are needed to have the option to turn enemy debug on or off in the editor
+ */
 public static class EnemyDebugToggleEditor
 {
     [MenuItem("Debug/Toggle Enemy Debug Colors")]
