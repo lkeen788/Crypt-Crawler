@@ -3,8 +3,9 @@ using UnityEngine;
 
 public class EnemyChaseState : EnemyState
 {
+    private static readonly Color DEBUG_COLOR = Color.white;
 
-    public EnemyChaseState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
+    public EnemyChaseState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine, DEBUG_COLOR)
     {
     }
 

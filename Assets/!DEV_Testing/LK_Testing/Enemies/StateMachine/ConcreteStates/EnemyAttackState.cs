@@ -5,10 +5,10 @@ using UnityEngine;
 
 public class EnemyAttackState : EnemyState
 {
+    private static readonly Color DEBUG_COLOR = Color.red;
 
-    public EnemyAttackState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
+    public EnemyAttackState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine, DEBUG_COLOR)
     {
-        
     }
 
     public override void EnterState()

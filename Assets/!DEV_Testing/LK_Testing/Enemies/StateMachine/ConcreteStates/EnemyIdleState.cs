@@ -4,10 +4,13 @@ using UnityEngine;
 
 public class EnemyIdleState : EnemyState
 {
+    private static readonly Color DEBUG_COLOR = Color.green;
 
-    public EnemyIdleState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
+    public EnemyIdleState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine, DEBUG_COLOR)
     {
     }
+
+
 
     public override void EnterState()
     {
