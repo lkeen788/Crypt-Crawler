@@ -5442,6 +5442,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6490741124120460540, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: castRange
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6490741124120460540, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: minAttackRange
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: 'managedReferences[5918127973060575308]'
+      value: 'Unity.Behavior Unity.Behavior.BlackboardVariable`1[[System.Single, mscorlib]]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: managedReferences[5918127973060575308].Name
+      value: Speed
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: m_BlackboardVariableOverridesList.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: managedReferences[5918127973060575308].m_Value
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: managedReferences[6467061992007926168].m_Value
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: 'm_BlackboardVariableOverridesList.Array.data[4]'
+      value: 5918127973060575308
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: managedReferences[5918127973060575308].GUID.m_Value0
+      value: 9292795787614778410
+      objectReference: {fileID: 0}
+    - target: {fileID: 7379089779127791834, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
+      propertyPath: managedReferences[5918127973060575308].GUID.m_Value1
+      value: 17752155333288175179
+      objectReference: {fileID: 0}
     - target: {fileID: 8177042009676467996, guid: 5562588ed933022429b65fd563c6c67a, type: 3}
       propertyPath: m_LocalPosition.x
       value: -31.25
